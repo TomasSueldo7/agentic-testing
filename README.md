@@ -2,6 +2,7 @@
 
 Flujo de testing agéntico con una persona en el ciclo, para Claude Code y Cursor. Va del requerimiento al plan Gherkin, y de ahí a tests automatizados o a una ejecución manual hecha por el agente en la app real, con evidencia. Funciona con cualquier framework, driver de dispositivos, tracker o test manager.
 
+- Sitio, con guía y descargas: https://tomassueldo7.github.io/agentic-testing/
 - Qué es y cómo está pensado: [`src/es/docs/README.md`](src/es/docs/README.md) · [English](src/en/docs/README.md)
 - Instalarlo o actualizarlo: [`src/es/docs/ADOPTION.md`](src/es/docs/ADOPTION.md) · [English](src/en/docs/ADOPTION.md)
 - Uso diario: [`src/es/docs/GUIA-DE-USO.md`](src/es/docs/GUIA-DE-USO.md) · [English](src/en/docs/USAGE-GUIDE.md)
@@ -10,7 +11,7 @@ Flujo de testing agéntico con una persona en el ciclo, para Claude Code y Curso
 ## Instalación rápida (Claude Code)
 
 ```
-claude plugin marketplace add <este repo> --scope project
+claude plugin marketplace add TomasSueldo7/agentic-testing --scope project
 claude plugin install agentic-testing-es@agentic-testing --scope project
 ```
 
