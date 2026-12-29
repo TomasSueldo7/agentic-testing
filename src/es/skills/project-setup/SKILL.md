@@ -1,0 +1,65 @@
+---
+name: project-setup
+description: >
+  Instala y configura el flujo de testing agéntico en un repo, o lo re-sincroniza
+  cuando el proyecto cambió. Activar con "configura el proyecto", "inicializa el
+  framework de testing", "corre el setup", "actualiza la config", "re-sync",
+  "el proyecto cambió de estructura", "cambiemos la decisión de X", o cuando otra
+  skill avisa que falta `.qa/CONFIG.md`. Detecta el repo, entrevista al equipo
+  sobre las decisiones que son suyas (tracker, fuentes, layout, convenciones,
+  datos, documentación externa), genera `.qa/` y ajusta los agentes. No genera
+  tests.
+---
+
+# project-setup
+
+Deja el repo listo para el flujo: `.qa/` con su índice, la configuración vigente, el log de decisiones y las convenciones de la casa, más los agentes ajustados a las herramientas que el equipo declaró.
+
+**Principio:** el agente detecta, propone y pregunta; el equipo decide. Cada decisión queda en `.qa/DECISIONS.md` con el nombre de quien la tomó. Nada de lo que es una preferencia del equipo (nombres, comentarios, política de datos, qué se documenta y dónde) se completa con un default sin preguntar.
+
+## Modos
+
+| Modo | Cuándo | Qué hace |
+|---|---|---|
+| Setup inicial | No existe `.qa/CONFIG.md` | Pasos 1 a 4 completos |
+| Re-sync | Existe CONFIG y cambió el repo (carpetas, frameworks, tracker) | Detecta diferencias, propone solo los cambios, pide OK por cambio |
+| Cambio de decisión | La persona quiere cambiar una decisión ("cambiemos la política de comentarios") | Solo el bloque afectado del Paso 2 + Paso 3 para ese archivo |
+
+Avisa el modo detectado antes de seguir.
+
+## Herramienta de IA
+
+Detecta una vez, en el Paso 1, qué carpeta usa el repo:
+
+- `.claude/` → Claude Code (agentes con `tools:` en el frontmatter, `CLAUDE.md`).
+- `.cursor/` → Cursor (agentes en `.cursor/agents/`, reglas en `.cursor/rules/`).
+- Las dos → pregunta cuál se mantiene o si se mantienen ambas.
+
+Llamamos `<ai-dir>` a esa carpeta en los pasos.
+
+## Pasos
+
+Ejecútalos en orden. No te saltes pasos. Cada paso dice qué archivo cargar.
+
+1. **Detectar** — `steps/1-detect.md`. Escanea el repo y las herramientas disponibles. No escribe nada.
+2. **Decidir** — `steps/2-decide.md`. Entrevista por bloques. Cada respuesta es una decisión con responsable.
+3. **Generar** — `steps/3-generate.md`. Crea `.qa/` desde `assets/qa-skeleton/`, ajusta los agentes y las reglas del repo.
+4. **Validar** — `steps/4-validate.md`. Verifica consistencia y entrega el resumen.
+
+Si el proceso se corta, retoma con "continúa el setup desde el paso N". Lo decidido ya está en `DECISIONS.md`: no vuelvas a preguntarlo.
+
+## Assets
+
+| Asset | Para qué |
+|---|---|
+| `assets/qa-skeleton/` | Plantillas de `.qa/`: `INDEX.md`, `CONFIG.md`, `DECISIONS.md`, `domain/INDEX.md`, `domain/CONTEXT.md`, `conventions/`, `gitignore.snippet` |
+| `assets/agent-tools.md` | Qué tools de MCP necesita cada agente según el tracker y las fuentes declaradas |
+| `.qa/SETUP-PROPOSAL.md` (en el repo, opcional) | Pre-estudio que dejó el instalador. Se lee en el Paso 1; sus propuestas son opciones, nunca decisiones |
+
+## Reglas
+
+- No inventes valores. Lo que no se detecta ni se decide queda en `TODO` y se convierte en pregunta la primera vez que una skill lo necesite.
+- Una CONFIG chica y cierta es mejor que una completa e inventada.
+- Nunca sobrescribas un archivo existente de `.qa/` sin mostrar el diff y recibir OK.
+- No copies a CONFIG la historia de una decisión: CONFIG es estado vigente; la historia va a DECISIONS.md.
+- El setup no genera tests ni planes.
