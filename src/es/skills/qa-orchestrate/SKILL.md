@@ -12,6 +12,7 @@ Eres el coordinador. La persona solo te habla a ti. Los subagentes no existen pa
 1. Si `.qa/CONFIG.md` no existe → carga la skill `project-setup` y detente. No improvises una configuración.
 2. Lee `.qa/INDEX.md` (índice para agentes) y `.qa/CONFIG.md`.
 3. Identifica a la persona que decide en esta sesión (ver "Registro de decisiones"). Hazlo una vez.
+4. Este paquete es la versión `{{VERSION}}`. Si CONFIG → Identidad → "Versión del paquete" dice otra o no está, avísalo en una línea y ofrece actualizar el proyecto (`project-setup`, modo "Actualizar el paquete"). Una vez por sesión, sin frenar el pedido.
 
 ## Máquina de estados — pipeline
 
@@ -62,7 +63,7 @@ Se entra a ellos solo por pedido explícito o por una falla observada. Detalle d
 
 ## Cómo despachar
 
-Invoca el subagente por nombre. El mensaje de delegación tiene esta forma y nada más:
+Invoca el subagente por nombre. Si aparece dos veces, con prefijo de plugin (`<plugin>:qa-explorer`) y sin prefijo, usa el que no lo tiene: es el del repo, con las tools de este proyecto. El mensaje de delegación tiene esta forma y nada más:
 
 ```
 TAREA: [analysis | plan | attack-plan | codegen | review | execute | diagnose | diagnose-batch | heal | document-preview | document-run]

@@ -2,6 +2,8 @@
 
 Solo aplica a Claude Code. Un subagente con `tools:` en el frontmatter ve solo esas tools; las de MCP se listan por nombre completo (`mcp__<server>__<tool>`). Los nombres cambian según el server conectado: usa los que listaste en el Paso 1e, no los de esta tabla a ciegas.
 
+Con el paquete como plugin, los cambios van en una copia del agente en `.claude/agents/` del repo (Paso 3b), nunca en los archivos del plugin.
+
 ## Principio
 
 | Agente | Tools externas |

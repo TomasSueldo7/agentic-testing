@@ -23,7 +23,9 @@ If `.qa/SETUP-PROPOSAL.md` exists, move it to `.qa/.tmp/setup/SETUP-PROPOSAL.md`
 
 ## 3b — Agents and skills
 
-Copy (or verify the presence of) the package's agents and skills in `<ai-dir>`:
+**With the package copied:** check that the agents and skills are in `<ai-dir>` and adjust the `tools:` line there.
+
+**With the plugin:** do not copy skills or agents into the repo, except the ones that need tools the plugin does not carry (see "Repo-owned agents").
 
 - Agents: `qa-explorer`, `qa-implementor`, `qa-reviewer`, `qa-tester`, `qa-diagnostic`, `qa-documenter`.
 - Skills: `qa-orchestrate`, `navigate-reqs`, `test-planning`, `test-codegen`, `test-review`, `manual-execution`, `test-diagnose`, `qa-document`, `project-setup`.
@@ -40,18 +42,36 @@ In Claude Code, a subagent with `tools:` in the frontmatter only sees those tool
 
 Show the resulting `tools:` line of each agent before writing it.
 
+### Repo-owned agents (plugin on Claude Code)
+
+The plugin's agents already see the drivers with the usual names. An agent goes into the repo only if its `tools:` line has to change: usually `qa-explorer` (tracker, wiki) and `qa-documenter` (destinations, test manager). If nothing changes, do not create any.
+
+1. Copy the file with a command, without rewriting it: from `../../agents/<agent>.md` (relative to this skill's base folder) to `.claude/agents/<agent>.md`.
+2. Change only `tools:` and `disallowedTools:`. Leave `skills:` as it is: the plugin prefix is needed.
+3. Below the frontmatter add `<!-- agentic-testing v{{VERSION}}: copy of the plugin's agent; only "tools:" changes. Regenerated on update. -->`.
+
+Both stay on the list: `qa-explorer` (the repo one, which is used) and `<plugin>:qa-explorer`. New agents show up after restarting the session.
+
+Claude Code asks for permission to write in `.claude/agents/`: tell the human first what you are going to create and why. If the copy command is not allowed, read the file, write it as is and compare both with `diff`: only `tools:`, `disallowedTools:` and the comment may differ.
+
 ### Project MCP servers
 
 For each driver or test manager that uses an MCP and is not registered, add it to the project following `references/connect-tools.md` (`.mcp.json` in Claude Code, `.cursor/mcp.json` in Cursor), showing the diff. Do not register servers for surfaces the team does not use: each one takes up context in every session.
 
 In Claude Code, each driver action asks for permission. Offer to add to `.claude/settings.json` → `permissions.allow` only the driver's read and interaction tools; leave out the ones that run arbitrary code (e.g. `browser_run_code_unsafe`, `browser_evaluate`). It is the human's decision.
 
+With the plugin, also offer `Read(~/.claude/plugins/cache/agentic-testing/**)`: without it, when a session is resumed Claude Code asks for permission again for each plugin file it reads.
+
 In Cursor there is no per-agent tool list: subagents inherit the environment's tools. Restrictions live in each agent's instructions (and `readonly: true` on reviewer and diagnostic).
 
 ## 3c — Repo rules
 
-- Claude Code: if the repo already has a `CLAUDE.md` (root or `.claude/`), add the package's "Agentic testing" section; do not replace the file. If it does not have one, copy the package's.
-- Cursor: copy `.cursor/rules/agentic-testing.mdc` (or merge it with an existing rule that already covers QA).
+They go in the repo with any installation: the plugin does not load them by itself. The text is `assets/rules.md`, whole and with its `agentic-testing:start` and `agentic-testing:end` markers.
+
+- Claude Code: if the repo already has a `CLAUDE.md` (root or `.claude/`), add the block at the end; do not replace the file. If it does not have one, create it with that block.
+- Cursor: `.cursor/rules/agentic-testing.mdc`, with `alwaysApply: true` and the block (or merge it with an existing rule that already covers QA).
+
+The team's own rules go outside the markers: what is inside gets replaced on every update.
 
 ## 3d — Migration from an old layout (if Step 1f detected it)
 
@@ -76,7 +96,8 @@ Generated:
   .qa/<domain>/ × N
   .qa/integrations/ device.md (surfaces: …) · test-manager.md (level: …) | not connected
   .gitignore: .qa/.tmp/ added | already present
-Agents adjusted:
+Package: {{VERSION}} as plugin | copy
+Agents adjusted: [with the plugin: only the ones created in .claude/agents/, or "none"]
   qa-explorer — read tools: …
   qa-documenter — destinations: … | no active destinations
   qa-tester, qa-explorer, qa-implementor, qa-diagnostic — drivers: …

@@ -1,0 +1,21 @@
+{
+  "name": "agentic-testing-en",
+  "displayName": "Agentic Testing (English)",
+  "version": "3.0.0",
+  "description": "Agentic testing with a human in the loop: from the requirement to the Gherkin plan, and from there to automated tests or a manual execution on the real app, with evidence. Works with any framework, tracker, device driver or test manager.",
+  "author": {
+    "name": "Agentic Testing"
+  },
+  "keywords": [
+    "testing",
+    "qa",
+    "gherkin",
+    "bdd",
+    "e2e",
+    "manual-testing",
+    "playwright",
+    "cypress",
+    "maestro",
+    "appium"
+  ]
+}

@@ -12,6 +12,7 @@ You are the coordinator. The human talks only to you. Subagents do not exist for
 1. If `.qa/CONFIG.md` does not exist → load the `project-setup` skill and stop. Do not improvise a configuration.
 2. Read `.qa/INDEX.md` (index for agents) and `.qa/CONFIG.md`.
 3. Identify the human who decides in this session (see "Decision log"). Do it once.
+4. This package is version `{{VERSION}}`. If CONFIG → Identity → "Package version" says another one or is missing, mention it in one line and offer to update the project (`project-setup`, "Update the package" mode). Once per session, without holding up the request.
 
 ## State machine — pipeline
 
@@ -62,7 +63,7 @@ They are entered only on explicit request or on an observed failure. Details of 
 
 ## How to dispatch
 
-Invoke the subagent by name. The delegation message has this shape and nothing more:
+Invoke the subagent by name. If it shows up twice, with a plugin prefix (`<plugin>:qa-explorer`) and without it, use the one without: it is the repo one, with this project's tools. The delegation message has this shape and nothing more:
 
 ```
 TASK: [analysis | plan | attack-plan | codegen | review | execute | diagnose | diagnose-batch | heal | document-preview | document-run]

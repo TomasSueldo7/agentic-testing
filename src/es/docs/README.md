@@ -1,4 +1,4 @@
-# Agentic Testing v2 — pipeline genérico de testing agéntico
+# Agentic Testing — pipeline genérico de testing agéntico
 
 Flujo de testing agéntico con **una persona en el ciclo**. La persona habla solo con el **coordinador**. El coordinador despacha subagentes. Los subagentes no deciden: devuelven preguntas.
 
@@ -24,19 +24,16 @@ Esta versión une lo mejor de las dos generaciones anteriores (el catálogo de c
 
 ## Qué hay en este paquete
 
-```
-es/
-  claude/.claude/        → para Claude Code (copiar a la raíz del repo)
-    CLAUDE.md
-    agents/   qa-explorer, qa-implementor, qa-reviewer, qa-tester, qa-diagnostic, qa-documenter
-    skills/   qa-orchestrate, project-setup, navigate-reqs, test-planning,
-              test-codegen, test-review, manual-execution, test-diagnose, qa-document
-  cursor/.cursor/        → para Cursor (generado desde la misma fuente)
-    agents/  rules/agentic-testing.mdc  skills/
-  README.md  ADOPTION.md  GUIA-DE-USO.md  guia-interactiva.html
-```
+Seis agentes y nueve skills, para Claude Code y Cursor. Se instalan como plugin o copiados al repo (ver `ADOPTION.md`).
 
-La plantilla de `.qa/` no se copia a mano: la genera `project-setup` desde `skills/project-setup/assets/qa-skeleton/`.
+| Pieza | Qué incluye |
+|---|---|
+| Agentes | `qa-explorer`, `qa-implementor`, `qa-reviewer`, `qa-tester`, `qa-diagnostic`, `qa-documenter` |
+| Skills | `qa-orchestrate`, `project-setup`, `navigate-reqs`, `test-planning`, `test-codegen`, `test-review`, `manual-execution`, `test-diagnose`, `qa-document` |
+| Reglas | El bloque que el setup agrega a `CLAUDE.md` o a la regla de Cursor |
+| Documentación | `README.md`, `ADOPTION.md`, `GUIA-DE-USO.md`, `guia-interactiva.html` |
+
+La plantilla de `.qa/` no se copia a mano: la genera `project-setup`.
 
 ## Contrato con la persona (no negociable)
 
@@ -144,7 +141,7 @@ Ninguna skill sabe cómo funciona un test manager o un driver en particular. `.q
 
 ## Cómo arrancar
 
-En un repo con el paquete copiado:
+En un repo con el paquete instalado:
 
 ```
 Configura el proyecto para testing agéntico.        → project-setup

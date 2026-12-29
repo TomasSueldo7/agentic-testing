@@ -8,6 +8,7 @@
 
 | Field | Value | Decision |
 |---|---|---|
+| Package version | {{VERSION}} (`plugin` / `copy`) | |
 | Scenario language | TODO (es / en / …) | |
 | Product name | TODO | |
 | Default ticket prefix | TODO (empty = do not expand bare IDs) | |

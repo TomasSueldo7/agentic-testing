@@ -1,0 +1,21 @@
+{
+  "name": "agentic-testing",
+  "owner": {
+    "name": "Agentic Testing"
+  },
+  "metadata": {
+    "description": "Testing agéntico con una persona en el ciclo / Agentic testing with a human in the loop"
+  },
+  "plugins": [
+    {
+      "name": "agentic-testing-es",
+      "source": "plugins/agentic-testing-es",
+      "description": "Testing agéntico con una persona en el ciclo: del requerimiento al plan Gherkin, y de ahí a tests automatizados o a una ejecución manual en la app real, con evidencia. Funciona con cualquier framework, tracker, driver de dispositivos o test manager."
+    },
+    {
+      "name": "agentic-testing-en",
+      "source": "plugins/agentic-testing-en",
+      "description": "Agentic testing with a human in the loop: from the requirement to the Gherkin plan, and from there to automated tests or a manual execution on the real app, with evidence. Works with any framework, tracker, device driver or test manager."
+    }
+  ]
+}

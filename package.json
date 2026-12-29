@@ -1,0 +1,13 @@
+{
+  "name": "agentic-testing",
+  "version": "3.0.0",
+  "description": "Agentic testing flow with a human in the loop, for Claude Code and Cursor",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "release": "node scripts/build.mjs --release"
+  }
+}

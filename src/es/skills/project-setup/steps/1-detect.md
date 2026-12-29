@@ -5,6 +5,7 @@ Responsabilidad única: entender el repo y el entorno sin preguntar lo que se pu
 ## 1a — Herramienta de IA y persona responsable
 
 - `<ai-dir>`: `.claude/` o `.cursor/` (ver SKILL.md).
+- Instalación del paquete: `plugin`, `copia` o `ambas` (ver SKILL.md).
 - Persona que decide en esta sesión: `git config user.name` (y email solo para mostrarlo). Si no hay, pregúntalo. Confírmalo: va a firmar las decisiones del setup.
 
 ## 1b — Frameworks y superficies
@@ -72,7 +73,7 @@ Muestra un resumen antes de preguntar nada:
 
 ```
 Detección — paso 1
-Herramienta de IA: .claude
+Herramienta de IA: .claude · paquete {{VERSION}} como plugin | copia
 Responsable de las decisiones: <nombre>
 
 Superficies:

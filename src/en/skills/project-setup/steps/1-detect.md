@@ -5,6 +5,7 @@ Single responsibility: understand the repo and the environment without asking wh
 ## 1a — AI tool and responsible human
 
 - `<ai-dir>`: `.claude/` or `.cursor/` (see SKILL.md).
+- Package installation: `plugin`, `copy` or `both` (see SKILL.md).
 - Human who decides in this session: `git config user.name` (and email only to display it). If there is none, ask. Confirm it: it will sign the setup decisions.
 
 ## 1b — Frameworks and surfaces
@@ -72,7 +73,7 @@ Show a summary before asking anything:
 
 ```
 Detection — step 1
-AI tool: .claude
+AI tool: .claude · package {{VERSION}} as plugin | copy
 Decision owner: <name>
 
 Surfaces:

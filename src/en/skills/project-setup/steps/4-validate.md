@@ -10,6 +10,9 @@
 | Conventions marked mandatory are not `TODO` | Unmark or complete |
 | Every CONFIG row with a decided value cites a `D-NNN` that exists in DECISIONS.md | Add the missing entry |
 | Every DECISIONS.md entry has "Decided by" with a human | Ask for the name |
+| With the plugin: the repo has no copies of the package skills, and the agents in `.claude/agents/` keep the plugin prefix in `skills:` | Go back to 3b |
+| With the plugin: `.claude/settings.json` declares it with a source the whole team can reach, not a local folder | Warn: it will not work for the others |
+| The rules are in the repo between markers and CONFIG has "Package version" | Go back to 3c |
 | `qa-explorer` has read tools for the tracker and the active sources (Claude Code) | Go back to 3b |
 | `qa-documenter` has tools only for active destinations (Claude Code) | Go back to 3b |
 | `qa-diagnostic` has tracker read tools only if CONFIG → Tracker allows it (Claude Code) | Go back to 3b |

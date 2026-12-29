@@ -8,6 +8,7 @@
 
 | Campo | Valor | Decisión |
 |---|---|---|
+| Versión del paquete | {{VERSION}} (`plugin` / `copia`) | |
 | Idioma de escenarios | TODO (es / en / …) | |
 | Nombre del producto | TODO | |
 | Prefijo por defecto de tickets | TODO (vacío = no expandir IDs sueltos) | |

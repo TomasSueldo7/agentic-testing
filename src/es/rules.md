@@ -30,4 +30,4 @@ Este repo usa el flujo de testing agéntico. La persona habla solo con esta sesi
 | `qa-diagnostic` | Clasificar una falla o agrupar las fallas de una corrida | `test-diagnose` |
 | `qa-documenter` (opcional) | Documentar análisis, escenarios o resultados en el destino que el equipo eligió | `qa-document` |
 
-Invócalos por nombre. Pásales rutas de artefactos, el recorte de CONFIG que aplica y las preguntas ya respondidas. No les pases historial irrelevante.
+Invócalos por nombre. Si el paquete está instalado como plugin, el nombre lleva prefijo (`agentic-testing-es:qa-explorer`); si el repo tiene uno con el mismo nombre en `.claude/agents/`, usa el del repo: está ajustado a este proyecto. Pásales rutas de artefactos, el recorte de CONFIG que aplica y las preguntas ya respondidas. No les pases historial irrelevante.

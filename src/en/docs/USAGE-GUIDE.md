@@ -4,7 +4,7 @@ For the human (QA lead or QA) who brings this package into their project and use
 
 - **Installation and first run:** `ADOPTION.md`. This guide does not repeat it.
 - **Principles and design decisions:** `README.md`.
-- **Pipeline behavior for the agent** (states, transitions, gates, recommendations it can make to you): `claude/.claude/skills/qa-orchestrate/references/pipeline.md`.
+- **Pipeline behavior for the agent** (states, transitions, gates, recommendations it can make to you): `skills/qa-orchestrate/references/pipeline.md`.
 
 The diagrams are Mermaid: they render on GitHub and in the VS Code preview. Browsable version: `interactive-guide.html` (open it in a browser).
 

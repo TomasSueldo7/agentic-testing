@@ -1,4 +1,4 @@
-# Agentic Testing v2 — generic agentic testing pipeline
+# Agentic Testing — generic agentic testing pipeline
 
 Agentic testing flow with **a human in the loop**. The human talks only to the **coordinator**. The coordinator dispatches subagents. Subagents do not decide: they return questions.
 
@@ -24,19 +24,16 @@ This version combines the best of the two previous generations (the codegen cata
 
 ## What is in this package
 
-```
-en/
-  claude/.claude/        → for Claude Code (copy to the repo root)
-    CLAUDE.md
-    agents/   qa-explorer, qa-implementor, qa-reviewer, qa-tester, qa-diagnostic, qa-documenter
-    skills/   qa-orchestrate, project-setup, navigate-reqs, test-planning,
-              test-codegen, test-review, manual-execution, test-diagnose, qa-document
-  cursor/.cursor/        → for Cursor (generated from the same source)
-    agents/  rules/agentic-testing.mdc  skills/
-  README.md  ADOPTION.md  USAGE-GUIDE.md  interactive-guide.html
-```
+Six agents and nine skills, for Claude Code and Cursor. They are installed as a plugin or copied into the repo (see `ADOPTION.md`).
 
-The `.qa/` template is not copied by hand: `project-setup` generates it from `skills/project-setup/assets/qa-skeleton/`.
+| Piece | What it includes |
+|---|---|
+| Agents | `qa-explorer`, `qa-implementor`, `qa-reviewer`, `qa-tester`, `qa-diagnostic`, `qa-documenter` |
+| Skills | `qa-orchestrate`, `project-setup`, `navigate-reqs`, `test-planning`, `test-codegen`, `test-review`, `manual-execution`, `test-diagnose`, `qa-document` |
+| Rules | The block the setup adds to `CLAUDE.md` or to the Cursor rule |
+| Documentation | `README.md`, `ADOPTION.md`, `USAGE-GUIDE.md`, `interactive-guide.html` |
+
+The `.qa/` template is not copied by hand: `project-setup` generates it.
 
 ## Contract with the human (non-negotiable)
 
@@ -144,7 +141,7 @@ No skill knows how a particular test manager or driver works. `.qa/integrations/
 
 ## Getting started
 
-In a repo with the package copied:
+In a repo with the package installed:
 
 ```
 Set up the project for agentic testing.        → project-setup

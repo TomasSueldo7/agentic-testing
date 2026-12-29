@@ -1,0 +1,22 @@
+{
+  "name": "agentic-testing-es",
+  "displayName": "Agentic Testing (español)",
+  "version": "3.0.0",
+  "description": "Testing agéntico con una persona en el ciclo: del requerimiento al plan Gherkin, y de ahí a tests automatizados o a una ejecución manual en la app real, con evidencia. Funciona con cualquier framework, tracker, driver de dispositivos o test manager.",
+  "author": {
+    "name": "Agentic Testing"
+  },
+  "keywords": [
+    "testing",
+    "qa",
+    "gherkin",
+    "bdd",
+    "e2e",
+    "manual-testing",
+    "playwright",
+    "cypress",
+    "maestro",
+    "appium"
+  ],
+  "agents": "./cursor/agents/"
+}

@@ -30,4 +30,4 @@ This repo uses the agentic testing flow. The human talks only to this session (t
 | `qa-diagnostic` | Classify a failure or group the failures of a run | `test-diagnose` |
 | `qa-documenter` (optional) | Document analysis, scenarios or results in the destination the team chose | `qa-document` |
 
-Invoke them by name. Pass them artifact paths, the applicable slice of CONFIG and the questions already answered. Do not pass them irrelevant history.
+Invoke them by name. If the package is installed as a plugin, the name carries a prefix (`agentic-testing-en:qa-explorer`); if the repo has one with the same name in `.claude/agents/`, use the repo one: it is adjusted to this project. Pass them artifact paths, the applicable slice of CONFIG and the questions already answered. Do not pass them irrelevant history.

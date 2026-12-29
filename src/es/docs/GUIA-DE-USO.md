@@ -4,7 +4,7 @@ Para la persona (QA lead o QA) que lleva este paquete a su proyecto y lo usa dí
 
 - **Instalación y primera corrida:** `ADOPTION.md`. Esta guía no la repite.
 - **Principios y decisiones de diseño:** `README.md`.
-- **Comportamiento del pipeline para el agente** (estados, transiciones, gates, recomendaciones que te puede hacer): `claude/.claude/skills/qa-orchestrate/references/pipeline.md`.
+- **Comportamiento del pipeline para el agente** (estados, transiciones, gates, recomendaciones que te puede hacer): `skills/qa-orchestrate/references/pipeline.md`.
 
 Los diagramas son Mermaid: se ven en GitHub y en la vista previa de VS Code. Versión navegable: `guia-interactiva.html` (ábrela en el navegador).
 

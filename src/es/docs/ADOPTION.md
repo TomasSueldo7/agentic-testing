@@ -2,11 +2,51 @@
 
 Cómo llevar este paquete a un repo.
 
-## 1. Copiar
+## 1. Instalar
 
-**Claude Code:** copia `claude/.claude/` a la raíz del repo. Si el repo ya tiene `CLAUDE.md`, `project-setup` agrega la sección "Agentic testing" en vez de reemplazarlo.
+Hay dos formas. Traen lo mismo; elige una por repo.
 
-**Cursor:** copia `cursor/.cursor/` a la raíz del repo.
+| | Plugin | Copia |
+|---|---|---|
+| Qué queda en tu repo | `.qa/`, las reglas y, si hace falta, uno o dos agentes | Todo |
+| Actualizar | Un comando, y "actualiza el paquete de testing" | Reemplazar carpetas, y "actualiza el paquete de testing" |
+| Conviene si | Lo usan varios proyectos, o quieres recibir versiones nuevas | No pueden instalar plugins, o quieren ver y versionar todo en el repo |
+
+`<origen>` es la dirección del repo del paquete: `organizacion/repo` si está en GitHub, o la URL completa de git en cualquier otro servidor. Hay un plugin por idioma: `agentic-testing-es` y `agentic-testing-en`. Instala solo uno.
+
+### Plugin en Claude Code
+
+En la raíz del repo de tests:
+
+```
+claude plugin marketplace add <origen> --scope project
+claude plugin install agentic-testing-es@agentic-testing --scope project
+```
+
+`--scope project` lo deja declarado en `.claude/settings.json`: así queda activo solo en este repo y el equipo ve que el proyecto lo usa. Cada persona corre los dos comandos una vez en su máquina: hacer pull no lo instala.
+
+**Desde un zip**, sin acceso al repo del paquete: descomprime `agentic-testing-es-<versión>-plugin.zip` en una carpeta que no vayas a mover y úsala como origen, con `--scope local`. Se guarda la ruta de tu máquina, así que no sirve para compartir por el repo.
+
+```
+claude plugin marketplace add <carpeta> --scope local
+claude plugin install agentic-testing-es@agentic-testing --scope local
+```
+
+**Para probarlo una vez**, sin instalar nada: `claude --plugin-dir <carpeta>`, con el zip descomprimido.
+
+### Plugin en Cursor
+
+Cursor se está renombrando a Grok Build; las carpetas siguen siendo `.cursor/`.
+
+- **Una persona:** copia la carpeta del plugin (o el contenido del zip) a `~/.cursor/plugins/local/agentic-testing-es/` y ejecuta "Developer: Reload Window". Si ya lo tienes instalado en Claude Code, Cursor puede cargarlo desde ahí: no lo instales dos veces.
+- **Un equipo** (planes Teams y Enterprise): en el panel, Plugins → Team marketplaces → importar desde un repositorio, con la dirección del repo del paquete.
+
+### Copia
+
+De `agentic-testing-es-<versión>-copy.zip`:
+
+- **Claude Code:** copia `claude/.claude/` a la raíz del repo. Si el repo ya tiene `CLAUDE.md`, no lo pises: `project-setup` agrega el bloque de reglas.
+- **Cursor:** copia `cursor/.cursor/` a la raíz del repo.
 
 No copies nada a `.qa/`: lo genera el setup.
 
@@ -88,14 +128,27 @@ Cambiemos la decisión de <tema>.
 
 `project-setup` en modo "cambio de decisión": agrega una entrada nueva en DECISIONS.md (con `Reemplaza: D-NNN`) y actualiza CONFIG o la convención. Nunca se edita una entrada vieja.
 
-## 6. Migrar desde la versión anterior
+## 6. Actualizar, o pasar de copia a plugin
 
-Si el repo ya usa la versión anterior (`.qa/domains/<d>.md`, `.qa/PLANS-INDEX.md`, CONFIG con notas fechadas), corre el setup: detecta el layout viejo y propone la migración dominio por dominio (ver `project-setup/steps/3-generate.md`, "Migración"). Los planes `.qa/<dominio>/<capacidad>.md` y los `.feature` no cambian.
+1. Trae la versión nueva.
+   - Plugin: `claude plugin marketplace update agentic-testing` y `claude plugin update agentic-testing-es@agentic-testing --scope project` (o el alcance con que lo instalaste). Reinicia la sesión.
+   - Copia: descarga el zip nuevo, pero no pises las carpetas: dile al agente dónde lo descomprimiste.
+   - De copia a plugin: instala el plugin sin borrar nada.
+2. En el repo, pide: "Actualiza el paquete de testing."
+
+`project-setup` hace un inventario y te lo muestra antes de escribir: qué es del paquete, qué agregó tu equipo y a dónde se muda. Los planes, los `.feature`, el código, `DECISIONS.md` y tus skills propias no se tocan. No hace commit.
+
+Cuando la versión del paquete y la de CONFIG no coinciden, el coordinador te lo avisa.
+
+Si el repo tiene un layout viejo (`.qa/domains/<d>.md`, `.qa/PLANS-INDEX.md`, CONFIG con notas fechadas), propone además la migración dominio por dominio.
 
 ## 7. Recordatorios de runtime
 
 **Claude Code**
 
+- Con el plugin, los nombres llevan prefijo: `agentic-testing-es:qa-orchestrate`. En la conversación puedes usar el nombre corto.
+- Con el plugin, las tools del tracker van en una copia del agente en `.claude/agents/` del repo. Esa copia es la que se usa.
+- Los archivos del plugin no se editan: se pierden al actualizar.
 - Los subagentes solo precargan las skills de su frontmatter (`skills:`).
 - Un subagente con `tools:` solo ve esas tools: las de MCP se agregan por nombre en el setup. El explorer recibe solo lectura; el documenter, solo los destinos activos.
 - Los drivers de dispositivos se agregan como server completo (`mcp__playwright__*`). Cada acción pide permiso: el setup ofrece permitir las de lectura e interacción.
@@ -106,14 +159,10 @@ Si el repo ya usa la versión anterior (`.qa/domains/<d>.md`, `.qa/PLANS-INDEX.m
 
 **Cursor**
 
-- Los agentes de `.cursor/agents/` leen su skill al empezar (lo indica su primera instrucción).
+- Los agentes leen su skill al empezar (lo indica su primera instrucción).
 - No hay lista de tools por agente: las restricciones están en las instrucciones, y reviewer y diagnostic son `readonly`.
 - La regla `agentic-testing.mdc` está siempre activa.
 
 ## 8. Mantener el paquete
 
-La fuente de verdad es `src/<idioma>/` del repo del paquete. Las dos variantes se regeneran con:
-
-```
-node scripts/build.mjs
-```
+La fuente de verdad es `src/<idioma>/` del repo del paquete. De ahí salen el plugin, la variante para copiar y los zips: ver el `README.md` de ese repo.

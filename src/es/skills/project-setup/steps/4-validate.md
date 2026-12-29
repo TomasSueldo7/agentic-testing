@@ -10,6 +10,9 @@
 | Las convenciones marcadas mandatorias no están en `TODO` | Desmarcar o completar |
 | Toda fila de CONFIG con valor decidido cita un `D-NNN` que existe en DECISIONS.md | Agregar la entrada faltante |
 | Toda entrada de DECISIONS.md tiene "Decidió" con una persona | Pedir el nombre |
+| Con plugin: el repo no tiene copias de skills del paquete, y los agentes de `.claude/agents/` conservan el prefijo del plugin en `skills:` | Volver a 3b |
+| Con plugin: `.claude/settings.json` lo declara con un origen al que llega todo el equipo, no una carpeta local | Avisar: a los demás no les va a funcionar |
+| Las reglas están en el repo entre marcadores y CONFIG tiene "Versión del paquete" | Volver a 3c |
 | `qa-explorer` tiene tools de lectura para el tracker y las fuentes activas (Claude Code) | Volver a 3b |
 | `qa-documenter` tiene tools solo para destinos activos (Claude Code) | Volver a 3b |
 | `qa-diagnostic` tiene tools de lectura del tracker solo si CONFIG → Tracker lo permite (Claude Code) | Volver a 3b |
