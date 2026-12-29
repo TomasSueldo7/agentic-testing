@@ -134,7 +134,8 @@ function copyVariant(lang, s) {
   put(out, 'cursor/.cursor/agents/', mapAgents(s.agents, (t, f) => toCursorAgent(t, lang, f, false)));
   out.set('cursor/.cursor/rules/agentic-testing.mdc', Buffer.from(`---\ndescription: ${TEXT[lang].rule}\nalwaysApply: true\n---\n\n${s.rules}`));
   put(out, '', s.docs);
-  if (LICENSE_TEXT) out.set('LICENSE', LICENSE_TEXT);
+  // Va también dentro de una skill: así acompaña a lo que se copia al repo.
+  if (LICENSE_TEXT) for (const d of ['', 'claude/.claude/skills/qa-orchestrate/', 'cursor/.cursor/skills/qa-orchestrate/']) out.set(`${d}LICENSE`, LICENSE_TEXT);
   return out;
 }
 

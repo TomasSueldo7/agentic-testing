@@ -14,6 +14,8 @@ There are two ways. Both carry the same content; pick one per repo.
 
 `{{ORIGIN}}` is the package repo on GitHub. If your team keeps it on another git server, use the full URL. There is one plugin per language: `agentic-testing-en` and `agentic-testing-es`. Install only one.
 
+It is free, including at work. Configuring it for your project is up to you; modifying the package files needs the author's approval (`LICENSE` file).
+
 ### Plugin on Claude Code
 
 At the root of the tests repo:
@@ -118,7 +120,7 @@ Wait for the analysis handoff, correct it, and only then move to the plan.
 | An agent loads too much context | Review index budgets and compact CONTEXT |
 | CONFIG grows with history | Move the history to DECISIONS.md |
 
-Do not add single-product cases inside the skills. Those live in CONFIG, in `conventions/` or in a `references/` folder of your own fork.
+Do not add single-product cases inside the skills. Those live in CONFIG, in `conventions/` or in a skill of your own in your repo.
 
 ## 5. Change a decision
 

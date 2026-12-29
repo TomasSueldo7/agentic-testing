@@ -3,7 +3,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ORIGIN, REPO_NAME, ROOT, VERSION } from '../scripts/meta.mjs';
+import { LICENSE_URL, ORIGIN, REPO_NAME, ROOT, VERSION } from '../scripts/meta.mjs';
 import { DOCS, GROUPS, GUIDE_HTML, LANGS, prefix } from './pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -131,6 +131,7 @@ const T = {
     head: '| Archivo | Idioma | Para qué | Tamaño |', langs: { es: 'Español', en: 'Inglés' },
     kind: { plugin: 'Instalar como plugin en Claude Code o Cursor', copy: 'Copiar los archivos al repo, sin plugin' },
     how: `Después de bajarlo, sigue [Instalar](/guide/install). Elige un solo idioma por proyecto.`,
+    license: `Es gratis, también para el trabajo. Conserva el nombre del autor, y pide su aprobación si quieres modificarlo: [licencia](${LICENSE_URL}).`,
     sum: 'Comprobar la descarga', sumText: 'Compara el resultado con esta lista:', changes: 'Cambios por versión',
   },
   en: {
@@ -139,6 +140,7 @@ const T = {
     head: '| File | Language | What for | Size |', langs: { es: 'Spanish', en: 'English' },
     kind: { plugin: 'Install as a plugin in Claude Code or Cursor', copy: 'Copy the files into the repo, without a plugin' },
     how: `Once downloaded, follow [Install](/en/guide/install). Pick a single language per project.`,
+    license: `It is free, including at work. Keep the author's name, and ask for approval if you want to modify it: [license](${LICENSE_URL}).`,
     sum: 'Check the download', sumText: 'Compare the result with this list:', changes: 'Changes per version',
   },
 };
@@ -152,7 +154,7 @@ function downloads(lang) {
     return `| <a href="/${REPO_NAME}/downloads/${f}" download>${f}</a> | ${t.langs[l]} | ${t.kind[k]} | ${kb} KB |`;
   }));
   const sums = readFileSync(join(RELEASE, 'SHA256SUMS.txt'), 'utf8').trim();
-  return `---\ntitle: ${t.dl}\n---\n\n# ${t.dl}\n\n${t.dlIntro}\n\n${t.head}\n|---|---|---|---|\n${rows.join('\n')}\n\n${t.how}\n\n## ${t.sum}\n\n::: code-group\n\n\`\`\`powershell [Windows]\nGet-FileHash agentic-testing-${lang}-${VERSION}-plugin.zip\n\`\`\`\n\n\`\`\`sh [macOS / Linux]\nshasum -a 256 agentic-testing-${lang}-${VERSION}-plugin.zip\n\`\`\`\n\n:::\n\n${t.sumText}\n\n\`\`\`text\n${sums}\n\`\`\`\n`;
+  return `---\ntitle: ${t.dl}\n---\n\n# ${t.dl}\n\n${t.dlIntro}\n\n${t.head}\n|---|---|---|---|\n${rows.join('\n')}\n\n${t.how}\n\n${LICENSE_URL ? `${t.license}\n\n` : ''}## ${t.sum}\n\n::: code-group\n\n\`\`\`powershell [Windows]\nGet-FileHash agentic-testing-${lang}-${VERSION}-plugin.zip\n\`\`\`\n\n\`\`\`sh [macOS / Linux]\nshasum -a 256 agentic-testing-${lang}-${VERSION}-plugin.zip\n\`\`\`\n\n:::\n\n${t.sumText}\n\n\`\`\`text\n${sums}\n\`\`\`\n`;
 }
 
 const home = (lang) => `---\nlayout: page\nsidebar: false\ntitle: ${JSON.stringify(T[lang].home)}\ndescription: ${JSON.stringify(T[lang].homeDesc)}\npageClass: at-home\n---\n\n<Home lang="${lang}" />\n`;

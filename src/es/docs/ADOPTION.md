@@ -14,6 +14,8 @@ Hay dos formas. Traen lo mismo; elige una por repo.
 
 `{{ORIGIN}}` es el repo del paquete en GitHub. Si tu equipo lo tiene en otro servidor de git, usa la URL completa. Hay un plugin por idioma: `agentic-testing-es` y `agentic-testing-en`. Instala solo uno.
 
+Es gratis, también para el trabajo. Configurarlo para tu proyecto es libre; modificar los archivos del paquete necesita la aprobación del autor (archivo `LICENSE`).
+
 ### Plugin en Claude Code
 
 En la raíz del repo de tests:
@@ -118,7 +120,7 @@ Espera el handoff del análisis, corrige, y recién después el plan.
 | Un agente carga demasiado contexto | Revisa presupuestos de índices y compacta CONTEXT |
 | CONFIG crece con historia | Mueve la historia a DECISIONS.md |
 
-No agregues casos de un solo producto dentro de las skills. Eso vive en CONFIG, en `conventions/` o en un `references/` propio de tu fork.
+No agregues casos de un solo producto dentro de las skills. Eso vive en CONFIG, en `conventions/` o en una skill propia de tu repo.
 
 ## 5. Cambiar una decisión
 

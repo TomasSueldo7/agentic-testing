@@ -20,7 +20,8 @@ export const REPO_URL = m ? `https://github.com/${REPO}` : null;
 export const SITE_URL = m ? `https://${m[1].toLowerCase()}.github.io/${m[2]}/` : null;
 /** Lo que se escribe en "marketplace add". */
 export const ORIGIN = REPO ?? '<usuario>/agentic-testing';
-/** Licencia: el nombre SPDX en package.json y el texto en LICENSE van juntos o no van. */
+/** Licencia: "license" en package.json y el texto en LICENSE van juntos o no van. */
 export const LICENSE = pkg.license ?? null;
 export const LICENSE_TEXT = existsSync(join(ROOT, 'LICENSE')) ? readFileSync(join(ROOT, 'LICENSE')) : null;
 if (Boolean(LICENSE) !== Boolean(LICENSE_TEXT)) throw new Error('la licencia va en dos lugares: "license" en package.json y el archivo LICENSE');
+export const LICENSE_URL = LICENSE && REPO_URL ? `${REPO_URL}/blob/main/LICENSE` : null;

@@ -60,3 +60,9 @@ npm run site                 # armarlo en site/.vitepress/dist y revisar enlaces
 2. Completa la fecha en `CHANGELOG.md` y `CHANGELOG.en.md`.
 3. `npm run release`, y valida: `claude plugin validate . --strict` y `claude plugin validate plugins/agentic-testing-es --strict` (ídem `-en`).
 4. Commit, tag `v<versión>` y push. El sitio se publica solo, con los zips de esa versión en Descargas.
+
+## Licencia
+
+© 2026 Tomas Sueldo. Se puede usar gratis, también en el trabajo, con dos condiciones: conservar el nombre del autor y no modificarlo sin su aprobación. El texto completo está en [`LICENSE`](LICENSE), en español y en inglés.
+
+Para pedir un cambio o una aprobación, abre un issue. También puedes mandar un pull request: el autor decide si entra.

@@ -37,3 +37,7 @@ The coordinator is the `qa-orchestrate` skill; the configuration, `project-setup
 - To run on the real app, a driver: Playwright MCP, Maestro MCP, Appium MCP or another one. The plugin does not include it, so it takes no context in projects that do not use it. The setup registers it in each project.
 
 The plugin ships no MCP servers or hooks, and does not connect to any service on its own.
+
+## License
+
+© 2026 Tomas Sueldo. It is free, including at work, with two conditions: keep the author's name and do not modify the package without the author's approval. Configuring it for your project is not modifying it. The full text is in `LICENSE`.

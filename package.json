@@ -4,6 +4,7 @@
   "description": "Agentic testing flow with a human in the loop, for Claude Code and Cursor",
   "author": "Tomas Sueldo",
   "repository": "github:TomasSueldo7/agentic-testing",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },

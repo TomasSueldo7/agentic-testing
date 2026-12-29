@@ -1,0 +1,132 @@
+Agentic Testing
+Copyright (c) 2026 Tomas Sueldo
+https://github.com/TomasSueldo7/agentic-testing
+
+Licencia de uso con atribución y sin modificaciones, versión 1.0
+Attribution, No-Modification License, version 1.0
+
+La versión en español es la que vale. The English version below is a translation.
+
+
+ESPAÑOL
+
+"El Paquete" es todo el contenido de este repositorio, de sus plugins, de sus
+descargas y de su sitio. "El Autor" es Tomas Sueldo.
+
+1. Lo que puedes hacer
+   Gratis, y también en el trabajo o en proyectos comerciales:
+   a) Usar el Paquete.
+   b) Instalarlo y copiarlo, sin modificarlo, en tus equipos y proyectos y en
+      los de tu organización.
+   c) Compartirlo sin modificarlo y sin cobrar por él, junto con esta licencia.
+
+2. El nombre del Autor
+   a) Toda copia del Paquete, completa o parcial, conserva el nombre del Autor,
+      el aviso de copyright, la dirección del repositorio y esta licencia.
+   b) Si lo publicas, lo presentas o lo incluyes en otro trabajo, tienes que
+      nombrarlo de forma visible: "Agentic Testing, de Tomas Sueldo", con la
+      dirección del repositorio.
+   c) No puedes presentarlo como propio ni dar a entender que el Autor avala tu
+      trabajo o tu organización.
+
+3. Lo que necesita aprobación previa y por escrito del Autor
+   a) Modificar, traducir o adaptar el Paquete, aunque sea para uso interno.
+   b) Distribuir una versión modificada, o un trabajo basado en el Paquete.
+   c) Venderlo, cobrar por el acceso a él o darlo bajo otra licencia.
+   La aprobación se pide con un issue en el repositorio y vale solo para lo que
+   diga la respuesta.
+
+4. Lo que no es modificar
+   a) Configurarlo con los mecanismos que trae: los archivos que genera en tu
+      proyecto (por ejemplo ".qa/", las reglas del repositorio y los guiones), y
+      la copia de sus agentes o los permisos que se ajustan para conectar tus
+      herramientas.
+   b) Escribir skills, agentes o convenciones propias que funcionen al lado del
+      Paquete sin copiar su contenido.
+   Lo que produces al usarlo (análisis, planes, tests, informes, evidencia) es
+   tuyo. El punto 2 no obliga a nombrar al Autor en esos resultados.
+
+5. Proponer cambios
+   Puedes hacer un fork en GitHub y modificarlo solo para preparar una propuesta
+   (pull request) a este repositorio. El Autor decide si la acepta. Al enviarla
+   declaras que puedes hacerlo y autorizas al Autor, gratis y sin límite de
+   tiempo, a usarla, modificarla y publicarla con el Paquete bajo esta u otra
+   licencia.
+
+6. Terceros
+   Los componentes de terceros conservan sus propias licencias. Esta licencia no
+   limita los derechos que la ley te da y no se pueden quitar, ni los que los
+   Términos de Servicio de GitHub dan a sus usuarios dentro de GitHub.
+
+7. Incumplimiento
+   Si no cumples esta licencia, tu permiso termina. Se recupera si lo corriges
+   dentro de los 30 días de enterarte.
+
+8. Sin garantía
+   El Paquete se entrega como está, sin garantías de ningún tipo. Hasta donde lo
+   permita la ley, el Autor no responde por daños que resulten de usarlo.
+
+Todo lo que esta licencia no permite de forma expresa queda reservado al Autor.
+
+
+ENGLISH
+
+"The Package" is all the content of this repository, its plugins, its downloads
+and its site. "The Author" is Tomas Sueldo.
+
+1. What you may do
+   Free of charge, including at work and in commercial projects:
+   a) Use the Package.
+   b) Install and copy it, unmodified, on your own and your organization's
+      machines and projects.
+   c) Share it unmodified and without charging for it, together with this
+      license.
+
+2. The Author's name
+   a) Every copy of the Package, whole or partial, keeps the Author's name, the
+      copyright notice, the repository address and this license.
+   b) If you publish it, present it or include it in other work, you must credit
+      it visibly: "Agentic Testing, by Tomas Sueldo", with the repository
+      address.
+   c) You may not present it as your own or suggest that the Author endorses
+      your work or your organization.
+
+3. What needs the Author's prior written approval
+   a) Modifying, translating or adapting the Package, even for internal use.
+   b) Distributing a modified version, or work based on the Package.
+   c) Selling it, charging for access to it or offering it under another
+      license.
+   Approval is requested through an issue in the repository and covers only what
+   the answer says.
+
+4. What does not count as modifying
+   a) Configuring it with the mechanisms it provides: the files it generates in
+      your project (for example ".qa/", the repository rules and the replay
+      scripts), and the copy of its agents or the permissions adjusted to
+      connect your tools.
+   b) Writing your own skills, agents or conventions that work alongside the
+      Package without copying its content.
+   What you produce by using it (analyses, plans, tests, reports, evidence) is
+   yours. Section 2 does not require crediting the Author in those results.
+
+5. Proposing changes
+   You may fork it on GitHub and modify it only to prepare a proposal (pull
+   request) to this repository. The Author decides whether to accept it. By
+   submitting it you state that you are entitled to do so, and you authorize the
+   Author, free of charge and with no time limit, to use, modify and publish it
+   with the Package under this or another license.
+
+6. Third parties
+   Third-party components keep their own licenses. This license does not limit
+   rights the law gives you that cannot be waived, nor those GitHub's Terms of
+   Service give its users within GitHub.
+
+7. Breach
+   If you do not comply with this license, your permission ends. It is restored
+   if you correct the breach within 30 days of becoming aware of it.
+
+8. No warranty
+   The Package is provided as is, without warranties of any kind. To the extent
+   the law allows, the Author is not liable for damages resulting from its use.
+
+Everything this license does not expressly allow is reserved to the Author.
