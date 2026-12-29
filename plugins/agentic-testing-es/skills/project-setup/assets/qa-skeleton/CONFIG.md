@@ -105,6 +105,7 @@ Lo que no se automatiza lo ejecuta `qa-tester` en la app real, o una persona con
 | Vía por defecto de lo automatizable | automatizar (`automatizar` / `manual-agente` / `manual-persona`) | |
 | Evidencia | `.qa/.tmp/<ID>/evidence/` | |
 | Informe de ejecución | `.qa/<dominio>/executions/<AAAA-MM-DD>-<slug>.md` | |
+| Guiones de repetición | ofrecer (`ofrecer` / `siempre` / `no`), en `.qa/<dominio>/replays/` | |
 
 ## Convenciones de código (codegen)
 

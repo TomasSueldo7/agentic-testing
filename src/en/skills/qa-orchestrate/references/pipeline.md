@@ -20,8 +20,8 @@ Conventions: `H` = human. `HO` = handoff `.qa/.tmp/<ID>/handoff-<phase>.md`. "Ap
 | GATE_CODE | gate (2 steps) | H | — | HO with Status `approach` or `implemented` / `red-reported` | Approach approved → IMPLEMENT; diff approved → REVIEW | — |
 | REVIEW | work | `qa-reviewer` + `test-review` | `review` | Diff approved; plan exists; analysis, or plan + `.feature` if the test was already implemented | Status `approved` / `approved-with-minors` / `changes-required` (coordinator saves the HO) | `handoff-review.md` |
 | GATE_REVIEW | gate | H | — | Review HO | Accepted / re-implement findings | — |
-| EXECUTE | work | `qa-tester` + `manual-execution` | `execute` | Approved scenarios with route `manual-agent` or `manual-human`, or explicit request from H. Driver verified in `device.md` (no driver: checklist only) | Report in `draft`, evidence, checklist for H if any | `handoff-execution.md` |
-| GATE_EXECUTION | gate | H | — | Execution HO | Results approved / repeat IDs / action per failure | — |
+| EXECUTE | work | `qa-tester` + `manual-execution` | `execute` / `save-replay` | Approved scenarios with route `manual-agent` or `manual-human`, or explicit request from H. First you run any replay scripts yourself (`flows.md` §5). Driver verified in `device.md` (no driver: checklist only) | Report in `draft`, evidence, checklist for H if any | `handoff-execution.md` |
+| GATE_EXECUTION | gate | H | — | Execution HO | Results approved / repeat IDs / action per failure / replay scripts to save | — |
 | DONE | terminal | — | — | Every route in the plan closed: review accepted and execution approved, whichever apply | — | — |
 | DIAGNOSE | work | `qa-diagnostic` + `test-diagnose` | `diagnose` / `diagnose-batch` | Observed failure or maintenance request | Status, result, class + action (batch: `## Groups` section) | `handoff-diagnose.md` (coordinator); per-group slice `handoff-diagnose-G1.md` |
 | GATE_DIAGNOSE | gate (per group in batch) | H | — | Diagnosis HO | Class and action confirmed | — |
@@ -72,6 +72,8 @@ Conventions: `H` = human. `HO` = handoff `.qa/.tmp/<ID>/handoff-<phase>.md`. "Ap
 | GATE_EXECUTION | `scenario-defect` failure confirmed | EXPLORE_PLAN | Affected IDs |
 | GATE_EXECUTION | `system-defect` failure confirmed | same gate | H decides on the bug; DOCUMENT offer if there is a destination |
 | GATE_EXECUTION | H reports checklist results | same gate | Write them into the report with their name |
+| GATE_EXECUTION | H agrees to save replay scripts, or CONFIG says `always` and H approved the results | EXECUTE (`save-replay`) | Only IDs with an approved `pass`. Comes back to this gate with the result and the command |
+| GATE_EXECUTION | H prefers to automate an ID | IMPLEMENT | Change "Route" to `automate`; the draft script goes in `code` |
 | GATE_EXECUTION | H approves | DONE | Report → `approved by <human>`; DOCUMENT offer if there is a destination |
 | any | "let's stop here" | IDLE | Dispatch nothing else |
 | IDLE | H asks for a specific phase | that phase | Only if the previous artifact exists and is approved. Versioned in `.qa/<domain>/` or in the feature/code roots = approved; `.tmp` handoffs only within a run in progress |
@@ -81,6 +83,8 @@ Conventions: `H` = human. `HO` = handoff `.qa/.tmp/<ID>/handoff-<phase>.md`. "Ap
 | From | Event / condition | To | Action |
 |---|---|---|---|
 | IDLE / DONE | H asks to run scenarios or a plan by hand | EXECUTE | ID = issue or slug with date (`manual-<plan>-<YYYY-MM-DD>`). Works for any approved scenario, automated ones included |
+| IDLE / DONE | The replay scripts settled every ID | GATE_EXECUTION | No dispatch: you write the report |
+| IDLE / DONE | H asks to save a replay script | EXECUTE (`save-replay`) | If the draft is no longer in `.qa/.tmp/`, first `execute` that ID |
 | IDLE / DONE | A red test, flake, broken selector | DIAGNOSE (`diagnose`) | ID = scenario or slug with date |
 | IDLE / DONE | Run with several failures | DIAGNOSE (`diagnose-batch`) | ID = slug with date (`regression-<layer>-<YYYY-MM-DD>`) |
 | DIAGNOSE | Diagnostic markdown | GATE_DIAGNOSE | Save `handoff-diagnose.md`; show class, evidence, action |
@@ -119,7 +123,7 @@ Conventions: `H` = human. `HO` = handoff `.qa/.tmp/<ID>/handoff-<phase>.md`. "Ap
 | GATE_CODE (approach) | Framework · files · data · out-of-scope IDs · mandatory conventions in `TODO` noted | — | Do we proceed with this implementation? |
 | GATE_CODE (diff) | Scenario → test map · left out with reason · run and class per ID · `.feature` untouched | Red without a clear class → DIAGNOSE | Do you approve the diff so I pass it to the reviewer? |
 | GATE_REVIEW | Status · critical / major / minor · coverage N/M · run (`not-run` ≠ green) · classified reds | Red without a clear class → DIAGNOSE | Do you accept the report? Do we re-implement X, Y? |
-| GATE_EXECUTION | Allowed environment and version · one result per ID · existing evidence for each `pass` and `fail` · failure repeated from a clean state · class or reason · device restored | `pass` without evidence → not shown as `pass`: re-dispatch that ID | Do you approve the results? Do we repeat any? What do we do with each failure? |
+| GATE_EXECUTION | Allowed environment and version · one result per ID · existing evidence for each `pass` and `fail` · failure repeated from a clean state · class or reason · device restored · red replay scripts walked by hand | `pass` without evidence → not shown as `pass`: re-dispatch that ID | Do you approve the results? Do we repeat any? What do we do with each failure? |
 | GATE_DIAGNOSE | Status · result (`not-reproduced` has no class) · class · action · command + real excerpt · patch only if `test-defect` | No evidence → `undetermined` | Do you confirm the class and the action? |
 | GATE_DIAGNOSE (batch) | Totals · preliminary groups · reproduced representative per group · `infra` group if almost everything failed the same way | — | Do you confirm groups, classes and actions? Approval per group |
 | GATE_HEAL | Was the `.feature` touched? (must be no) · patch within what was approved | `.feature` touched without a `scenario-defect` approved separately → reject | Do you approve the heal? Review of the patch? |
@@ -148,7 +152,7 @@ In all of them: numbered questions, never filled in yourself. Approved → write
 | 12 | Offer documentation without an active destination in CONFIG (unless asked) |
 | 13 | Load all of `.qa/`; forward the whole thread to a subagent |
 | 14 | Invent a handoff phase name outside the closed list; overwrite an approved HO |
-| 15 | Patch another phase's artifact yourself. Your exceptions: the plan's "Route" and "Case" columns, the status of the execution report and the attack plan tracking |
+| 15 | Patch another phase's artifact yourself. Your exceptions: the plan's "Route" and "Case" columns, the status of the execution report, the report of a run settled entirely by replay scripts and the attack plan tracking |
 | 16 | Move something automatable to manual without H deciding it; change an automation tag because the route changed |
 | 17 | Run in production, or perform a "need prior OK" action without the OK in the dispatch |
 | 18 | Accept as `pass` an execution without evidence, or publish a report in `draft` |
@@ -197,6 +201,8 @@ Observable signal → recommendation the coordinator offers. They are offered, n
 | Repeated `driver` blocks on the same surface | GATE_EXECUTION | Add it to "What the driver cannot reach" and move those IDs to `manual-human`, or change the driver | `device.md` |
 | Repeated `data` blocks | GATE_EXECUTION | Define the data policy (`data.md`) or prepare the data | `test-data-strategies.md` |
 | An `@auto-candidate` was run by hand several runs in a row | the domain's reports | Mention that selectors are already noted and that it can be automated; H decides | `manual-execution` Step 5 |
+| A scenario without a replay script was walked by hand in two or more runs | the domain's reports | Offer to save the script, if possible | `manual-execution/references/replay.md` |
+| A scenario with a replay script already has an approved test | GATE_REVIEW | Propose deleting the script: the test replaces it | idem |
 | Test manager declared and not verified | documentation offer | Connect it before the first publication | `connect-tools.md` |
 | Review `not-run` | GATE_REVIEW | Make clear it is not green; check CONFIG → "Can the agent's environment run tests?" and preconditions | `test-review` Step 5 |
 | Red without a clear class in codegen or review | GATE_CODE / GATE_REVIEW | Propose diagnosis, not heal | SKILL GATE_REVIEW |

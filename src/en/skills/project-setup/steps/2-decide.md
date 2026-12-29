@@ -65,6 +65,7 @@ About `data` and `comments`: they are team policies. Show the stub's example as 
 - Which actions need prior OK (payments, sending to third parties, deletions)?
 - Default route for what can be automated (proposal: `automate`).
 - Where does the evidence go? (Proposal: `.qa/.tmp/<ID>/evidence/`, outside git; the report is versioned. If there is no test manager and the team needs to keep the captures, let them choose a stable folder.)
+- Are replay scripts saved, to repeat a manual execution without the agent? (Proposal: `offer` on each execution. It needs a way to run them per surface: "Repeat a walkthrough" in `references/connect-tools.md`.)
 
 ## Block 7 — Automation and IDs
 

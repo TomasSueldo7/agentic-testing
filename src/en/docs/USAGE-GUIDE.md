@@ -334,12 +334,20 @@ The agent walks through the real app the way a human would. It comes in after th
 | **How it runs** | Prepares the `Given` and checks it · does the `When` through the interface, without shortcuts · waits for and observes each `Then`, with a capture · repeats every failure once from a clean state |
 | **Result** | `pass` (every `Then` observed, with evidence) · `fail` (the product showed something else) · `blocked` (it could not get there: driver, data, environment or action without OK) · `not-run` |
 | **If it fails** | Proposes `system-defect`, `scenario-defect` or `undetermined`. If it passed on the repetition, it stays as an intermittent failure: it is not rounded up to `pass` |
-| **Produces** | Versioned report in `.qa/<domain>/executions/`, captures in the evidence folder, checklist for what a human runs, selectors seen, to automate later. Handoff: `handoff-execution.md` |
-| **Does not** | Test code, changes to the `.feature` or the plan, publishing results, "need prior OK" actions without your OK |
+| **Produces** | Versioned report in `.qa/<domain>/executions/`, captures in the evidence folder, checklist for what a human runs, selectors seen, to automate later, and the replay scripts you approve. Handoff: `handoff-execution.md` |
+| **Does not** | Automated tests, changes to the `.feature` or the plan, publishing results, "need prior OK" actions without your OK |
 | **GATE_EXECUTION** | "Do you approve the results? Do we repeat any? What do we do with each failure?" |
-| **Your options** | Approve · repeat IDs · decide on a bug, fix the scenario or dismiss · report what you ran yourself ("AB-07 passed") · accept or decline reporting it in the test manager |
+| **Your options** | Approve · repeat IDs · decide on a bug, fix the scenario or dismiss · report what you ran yourself ("AB-07 passed") · save a replay script to repeat it without the agent · accept or decline reporting it in the test manager |
 
 Approve by looking at the captures, not just the summary: it is the only check on what the agent says it saw.
+
+**Repeating without spending another agent run.** When it finishes, the agent tells you which scenarios can be repeated with a script and offers to save it. Before saving it, the agent runs it, checks that its captures show the same thing and that it goes red if the result changes.
+
+- Next time you ask for those scenarios, the coordinator runs the script with one command, without dispatching the Tester. Green, with captures, is a `pass`. Red is not a result: the agent walks only that scenario by hand and tells you whether the product or the script failed.
+- You can also run them yourself and spend nothing: the command is in `.qa/integrations/device.md`. There is no report that way.
+- If the scenario changed in the `.feature`, the script is outdated and the scenario is walked by hand again.
+- It can't be saved if something has to be judged by eye, if there are no stable selectors, if it spends single-use data or if it performs an action that needs an OK.
+- A replay script is not an automated test: it does not go through review or join the suite. If you want it there, ask "Automate AB-04".
 
 ---
 
@@ -581,6 +589,8 @@ For "where each symptom gets fixed" in the configuration, see `ADOPTION.md` §4.
 | The repo has a `.qa/` from the previous version | Run the setup: it proposes the migration domain by domain |
 | A whole epic needs to be tackled | Ask for an attack plan. The agent does not propose it on its own |
 | You want the full E2E flow of a domain | "Generate the E2E for <domain>" |
+| You will repeat a manual execution often | "Save the replay of AB-04." The next run uses it without walking the app step by step |
+| You want it walked by hand even though there is a script | "Run AB-04 by hand, without the script." |
 | You don't want to automate a scenario | Change its route at GATE_PLAN or GATE_CODE: "run AB-04 by hand". The tag stays as it was |
 | You want to automate something that was being run by hand | "Automate AB-04." The selectors the Tester noted are a starting point |
 | The agent does not use the browser or the emulator | Check `.qa/integrations/device.md`. If it is `not connected`: "Connect the emulator." |
@@ -598,7 +608,7 @@ For "where each symptom gets fixed" in the configuration, see `ADOPTION.md` §4.
 | Plan | "Build the plan" · "add it to the <capability> plan" |
 | Code | "Implement the scenarios" (if you do not want the approach gate, approve that explicitly: the coordinator dispatches with `DIRECT: yes`) |
 | Review | "Review what was generated." |
-| Manual execution | "Run AB-01 by hand" · "run the manual regression of <plan>" · "AB-07 passed" |
+| Manual execution | "Run AB-01 by hand" · "run the manual regression of <plan>" · "AB-07 passed" · "save the replay of AB-01" |
 | Connect a tool | "Connect the test manager" · "connect the emulator" |
 | Maintenance | "This test broke" · "diagnose the red" · "group the failures of this run" |
 | Attack plan | "Build an attack plan for epic X." |
@@ -625,6 +635,7 @@ For "where each symptom gets fixed" in the configuration, see `ADOPTION.md` §4.
 | Driver | The tool the agent uses to open and use the app: a browser or device MCP, a CLI or an HTTP client |
 | Evidence | Capture or response saved to a file that shows what was observed in a `Then` |
 | Execution report | Versioned record of a manual run. `draft` until you approve it |
+| Replay script | File that repeats a manual execution with one command, without the agent. `.qa/<domain>/replays/<scenario-ID>` |
 | Slice | The minimal subset of tests that is run (the dispatch IDs), never the whole suite by default |
 | Approach | What the implementor proposes before writing code |
 | Heal | Minimal patch for an approved `test-defect`. It never changes the scenario |

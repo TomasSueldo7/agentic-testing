@@ -334,12 +334,20 @@ El agente recorre la app real como lo haría una persona. Entra después del rev
 | **Cómo ejecuta** | Prepara el `Given` y lo comprueba · hace el `When` por la interfaz, sin atajos · espera y observa cada `Then`, con una captura · repite toda falla una vez desde un estado limpio |
 | **Resultado** | `pasa` (todos los `Then` observados, con evidencia) · `falla` (el producto mostró otra cosa) · `bloqueado` (no se pudo llegar: driver, dato, entorno o acción sin OK) · `no-ejecutado` |
 | **Si falla** | Propone `defecto-sistema`, `defecto-escenario` o `indefinido`. Si pasó en la repetición, queda como falla intermitente: no se redondea a `pasa` |
-| **Produce** | Informe versionado en `.qa/<dominio>/executions/`, capturas en la carpeta de evidencia, checklist para lo que ejecuta una persona, selectores vistos para automatizar después. Handoff: `handoff-execution.md` |
-| **No hace** | Código de test, cambios en `.feature` o plan, publicar resultados, acciones de "piden OK previo" sin tu OK |
+| **Produce** | Informe versionado en `.qa/<dominio>/executions/`, capturas en la carpeta de evidencia, checklist para lo que ejecuta una persona, selectores vistos para automatizar después, y los guiones que apruebes. Handoff: `handoff-execution.md` |
+| **No hace** | Tests automatizados, cambios en `.feature` o plan, publicar resultados, acciones de "piden OK previo" sin tu OK |
 | **GATE_EXECUTION** | "¿Apruebas los resultados? ¿Repetimos alguno? ¿Qué hacemos con cada falla?" |
-| **Tus opciones** | Aprobar · repetir IDs · decidir bug, corregir el escenario o descartar · informar lo que ejecutaste tú ("AB-07 pasó") · aceptar o no reportarlo en el test manager |
+| **Tus opciones** | Aprobar · repetir IDs · decidir bug, corregir el escenario o descartar · informar lo que ejecutaste tú ("AB-07 pasó") · guardar un guion para repetirlo sin el agente · aceptar o no reportarlo en el test manager |
 
 Aprueba mirando las capturas, no solo el resumen: es el único control sobre lo que el agente dice haber visto.
+
+**Repetir sin gastar otra ejecución del agente.** Al terminar, el agente te dice qué escenarios se pueden repetir con un guion y te ofrece guardarlo. Antes de guardarlo lo corre, comprueba que sus capturas muestren lo mismo y que dé rojo si el resultado cambia.
+
+- La próxima vez que pidas esos escenarios, el coordinador corre el guion con un comando, sin despachar al Tester. En verde, con capturas, es `pasa`. En rojo no es un resultado: el agente recorre a mano solo ese escenario y te dice si falló el producto o el guion.
+- También puedes correrlos tú y no gastar nada: el comando está en `.qa/integrations/device.md`. Así no queda informe.
+- Si el escenario cambió en el `.feature`, el guion queda desactualizado y se vuelve a recorrer a mano.
+- No se puede guardar si hay que juzgar algo a ojo, si no hay selectores estables, si gasta un dato de un solo uso o si hace una acción que pide OK.
+- Un guion no es un test automatizado: no pasa por review ni entra a la suite. Si lo quieres ahí, pide "Automatiza AB-04".
 
 ---
 
@@ -581,6 +589,8 @@ Para "dónde se arregla" cada síntoma en la configuración, ver `ADOPTION.md` �
 | El repo tiene un `.qa/` de la versión anterior | Corre el setup: propone la migración dominio por dominio |
 | Hay que encarar una épica entera | Pide un plan de ataque. El agente no lo propone solo |
 | Quieres el flujo E2E completo de un dominio | "Genera el E2E de <dominio>" |
+| Vas a repetir seguido una ejecución manual | "Guarda el guion de AB-04." La próxima corrida lo usa sin recorrer la app paso a paso |
+| Quieres que se recorra a mano aunque haya guion | "Ejecuta AB-04 a mano, sin guion." |
 | No quieres automatizar un escenario | Cambia su vía en GATE_PLAN o GATE_CODE: "AB-04 ejecútalo a mano". El tag queda como estaba |
 | Quieres automatizar algo que se venía ejecutando a mano | "Automatiza AB-04." Los selectores que anotó el Tester sirven de punto de partida |
 | El agente no usa el navegador o el emulador | Revisa `.qa/integrations/device.md`. Si está `sin conectar`: "Conecta el emulador." |
@@ -598,7 +608,7 @@ Para "dónde se arregla" cada síntoma en la configuración, ver `ADOPTION.md` �
 | Plan | "Arma el plan" · "agrégalo al plan de <capacidad>" |
 | Código | "Implementa los escenarios" (si no quieres el gate de enfoque, apruébalo explícitamente: el coordinador despacha con `DIRECTO: sí`) |
 | Review | "Revisa lo que se generó." |
-| Ejecución manual | "Ejecuta AB-01 a mano" · "corre la regresión manual de <plan>" · "AB-07 pasó" |
+| Ejecución manual | "Ejecuta AB-01 a mano" · "corre la regresión manual de <plan>" · "AB-07 pasó" · "guarda el guion de AB-01" |
 | Conectar una herramienta | "Conecta el test manager" · "conecta el emulador" |
 | Mantenimiento | "Se rompió este test" · "diagnostica el rojo" · "agrupa las fallas de esta corrida" |
 | Plan de ataque | "Arma un plan de ataque de la épica X." |
@@ -625,6 +635,7 @@ Para "dónde se arregla" cada síntoma en la configuración, ver `ADOPTION.md` �
 | Driver | La herramienta con la que el agente abre y usa la app: un MCP de navegador o de dispositivos, una CLI o un cliente HTTP |
 | Evidencia | Captura o respuesta guardada en un archivo que muestra lo que se observó en un `Then` |
 | Informe de ejecución | Registro versionado de una corrida manual. `borrador` hasta que lo apruebas |
+| Guion | Archivo que repite una ejecución manual con un comando, sin el agente. `.qa/<dominio>/replays/<ID-escenario>` |
 | Recorte | El subconjunto mínimo de tests que se corre (los IDs del despacho), nunca la suite entera por defecto |
 | Enfoque | Lo que el implementor propone antes de escribir código |
 | Heal | Parche mínimo de un `defecto-test` aprobado. Nunca cambia el escenario |

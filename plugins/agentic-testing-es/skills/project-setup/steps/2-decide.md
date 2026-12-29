@@ -65,6 +65,7 @@ Sobre `data` y `comments`: son políticas del equipo. Muestra el ejemplo del stu
 - ¿Qué acciones piden OK previo (pagos, envíos a terceros, borrados)?
 - Vía por defecto de lo automatizable (propuesta: `automatizar`).
 - ¿Dónde queda la evidencia? (Propuesta: `.qa/.tmp/<ID>/evidence/`, fuera de git; el informe sí se versiona. Si no hay test manager y el equipo necesita conservar las capturas, que elija una carpeta estable.)
+- ¿Se guardan guiones para repetir una ejecución manual sin el agente? (Propuesta: `ofrecer` en cada ejecución. Hace falta una forma de correrlos por superficie: "Repetir un recorrido" en `references/connect-tools.md`.)
 
 ## Bloque 7 — Automatización e IDs
 

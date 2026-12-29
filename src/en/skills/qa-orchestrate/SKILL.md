@@ -57,7 +57,7 @@ They are entered only on explicit request or on an observed failure. Details of 
 |---|---|---|
 | Maintenance | A red test, a flake, a broken selector | DIAGNOSE → GATE_DIAGNOSE → HEAL (only `test-defect`) → GATE_HEAL → optional REVIEW_HEAL |
 | Regression / batch failures | A run with several failures ("diagnose the regression") | DIAGNOSE in batch mode → groups by cause → GATE per group → action per group |
-| Manual execution on request | "run AB-01 by hand", "run the manual regression of X" | EXECUTE → GATE_EXECUTION on scenarios that are already approved |
+| Manual execution on request | "run AB-01 by hand", "run the manual regression of X", "save the replay of AB-01" | Existing replay scripts (you run them, `references/flows.md` §5) → EXECUTE with the rest → GATE_EXECUTION. Only approved scenarios |
 | Attack plan | Explicit request ("build an attack plan for epic X") | EXPLORE_ATTACK → GATE_ATTACK. Then each batch enters the normal pipeline |
 | External documentation | Offer at a gate, or the human's request | DOCUMENT (preview) → GATE_DOCUMENT → DOCUMENT (run) |
 
@@ -66,7 +66,7 @@ They are entered only on explicit request or on an observed failure. Details of 
 Invoke the subagent by name. If it shows up twice, with a plugin prefix (`<plugin>:qa-explorer`) and without it, use the one without: it is the repo one, with this project's tools. The delegation message has this shape and nothing more:
 
 ```
-TASK: [analysis | plan | attack-plan | codegen | review | execute | diagnose | diagnose-batch | heal | document-preview | document-run]
+TASK: [analysis | plan | attack-plan | codegen | review | execute | save-replay | diagnose | diagnose-batch | heal | document-preview | document-run]
 ID: [ID or slug]
 DIRECT: yes | no   (yes = implement without stopping at the approach; only if the human explicitly approved it)
 LOAD (per .qa/INDEX.md, nothing else):
@@ -201,6 +201,8 @@ Environment / version / device: ...
 pass X · fail Y · blocked Z · for a human W
 Failures and blocks:
 - <ID>: <proposed class or reason> — expected vs observed — <evidence>
+Settled by replay: <IDs>
+Can be repeated without the agent: <IDs>. Do I save the replay script of any?
 Do you approve the results? Do we repeat any? What do we do with each failure?
 ```
 
@@ -208,6 +210,8 @@ Do you approve the results? Do we repeat any? What do we do with each failure?
 - On approval, change the report status to `approved by <human> (<date>)` yourself and leave in each failure the class the human confirmed, without "(proposed)".
 - A failure follows the same path as a diagnosis: `system-defect` → the human decides on the bug; `scenario-defect` → EXPLORE_PLAN; `undetermined` → the human decides. A block is resolved and only that ID is repeated.
 - Results a human reports on the checklist are written into the report by you, with their name in "Run by".
+- **Replay scripts:** show those two lines only if they have IDs. If CONFIG → "Replay scripts" is `always`, don't ask: dispatch `save-replay` on approval. If the human accepts, dispatch `save-replay` with the IDs that passed; when it returns, show the result and the command to run them without the agent.
+- An ID that can have a replay script and is tagged `@auto-candidate` or `@possible-auto` can also be automated: say so on the same line. A replay script is quicker to get; a test goes through review and joins the suite. The human chooses.
 
 The gates of the alternative flows (DIAGNOSE, HEAL, ATTACK, DOCUMENT) are in `references/flows.md`.
 

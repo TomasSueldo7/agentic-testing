@@ -51,6 +51,20 @@ Con más de un dispositivo conectado, pregunta cuál se usa y anota su identific
 
 **Verificación:** abrir la app en un ambiente permitido, leer un texto de la primera pantalla, guardar una captura y comprobar que el archivo existe y no está vacío. Solo entonces `verificado <fecha>`.
 
+### Repetir un recorrido sin el agente
+
+Opcional. Completa esa fila de `device.md` con el formato del archivo y el comando que corre un guion o la carpeta entera y deja las capturas donde se le diga.
+
+| Superficie | Puntos de partida | A tener en cuenta |
+|---|---|---|
+| Web | Un spec de Playwright, con `npx playwright test` | Necesita `@playwright/test` en el repo: el MCP solo no alcanza. Playwright MCP devuelve el código de cada acción que hace, y sirve de borrador. Si la configuración del repo no mira `.qa/`, usa una propia para los guiones |
+| Mobile | Un flow de Maestro, con `maestro test` | Mismo binario que el MCP. Con Appium hace falta un cliente en el repo |
+| API | Un script con `curl` o el cliente HTTP que ya use el repo | Que corte si el status o el cuerpo no son los esperados |
+
+Usa primero el framework que el repo ya tiene. Instalar algo solo para esto pide OK. Si no hay forma, la fila va como `no disponible` y no se ofrecen guiones.
+
+**Verificación:** correr un guion mínimo (abrir la app, comprobar un texto, capturar) y ver el verde, la captura en disco y un rojo al cambiar el texto esperado. El comando pide permiso la primera vez: ofrece permitirlo.
+
 ---
 
 ## Test manager

@@ -4,23 +4,22 @@ Agentic testing flow with **a human in the loop**. The human talks only to the *
 
 ```
 Human  ←→  Coordinator (main session, skill qa-orchestrate)
-                  │
-   ┌──────────────┼─────────────┬────────────────┬───────────────┬──────────────┐
-   ▼              ▼             ▼                ▼               ▼              ▼
-Explorer     Implementor    Reviewer         Tester         Diagnostic     Documenter (optional)
-navigate-reqs  test-codegen  test-review  manual-execution  test-diagnose  qa-document
-test-planning
-                  ▲
-                  └── heal ONLY after an approved diagnosis
+              │
+              ├─ Explorer      navigate-reqs, test-planning
+              ├─ Implementor   test-codegen
+              ├─ Reviewer      test-review
+              ├─ Tester        manual-execution
+              ├─ Diagnostic    test-diagnose
+              └─ Documenter    qa-document (optional)
 ```
+
+The Implementor repairs a test (heal) only after an approved diagnosis.
 
 - **Pipeline:** analysis → Gherkin plan → code → review, with a human gate between each phase. Automating is the default path.
 - **Manual execution by the agent:** whatever can't be automated, or you'd rather not automate, `qa-tester` runs on the real app (browser, emulator, device or API), with evidence and a report.
 - **Any tool:** the pipeline asks for capabilities, not brands. The setup connects the device driver and the test manager the team uses.
 - **Alternative flows** (never automatic): maintenance (diagnosis → heal), batch regression (group failures by cause), epic attack plan (on request only), manual execution on request, external documentation (optional).
 - **Setup:** `project-setup` detects the repo and interviews the team; every decision is recorded with its owner.
-
-This version combines the best of the two previous generations (the codegen catalog and the setup from the July lineage, and the orchestrated architecture from September) with lessons learned on a real project (Maestro + Playwright, Jira, dozens of domains).
 
 ## What is in this package
 
@@ -83,6 +82,7 @@ The goal is for each agent to load **only** the files its task needs, and for th
     <capability>-e2e.md  domain E2E
     attack-plan.md       only if requested
     executions/          manual execution reports, one per run
+    replays/             scripts to repeat a manual execution without the agent
   .tmp/<ID>/             analysis, gaps, handoffs, exports (gitignored)
 ```
 
@@ -134,6 +134,8 @@ The pipeline works issue by issue. Grouping a whole epic into batches is useful,
 ### 10. No evidence, no `pass`
 
 `qa-tester` drives the app like a human and saves a capture of each `Then`. A failure is repeated from a clean state before it is reported. The human approves the results by looking at the evidence, and only an approved report is published.
+
+If a manual scenario will be repeated, the agent offers to save a **replay script**: next time it runs with one command, without spending another agent run. A green script with captures counts as `pass`; a red one is not a result, and the agent walks only that scenario by hand. It does not replace an automated test: it does not go through review or join the suite.
 
 ### 11. Tools are connected by capabilities
 

@@ -1,7 +1,7 @@
 ---
 name: manual-execution
 allowed-tools: Read(${CLAUDE_PLUGIN_ROOT}/**)
-description: Runs Gherkin scenarios by hand on the real app with the team's device driver (for example Playwright MCP, Maestro MCP or Appium MCP), saves evidence of each result and writes the execution report. Activate with "run these scenarios by hand", "run the manual regression of X", "try AB-01 on the emulator", or when qa-tester receives an execute dispatch. Does not generate test code or modify .feature files.
+description: Runs Gherkin scenarios by hand on the real app with the team's device driver (for example Playwright MCP, Maestro MCP or Appium MCP), saves evidence of each result and writes the execution report. If the team wants, it saves a replay script to repeat the walkthrough without the agent. Activate with "run these scenarios by hand", "run the manual regression of X", "try AB-01 on the emulator", "save the replay of AB-01", or when qa-tester receives an execute or save-replay dispatch. Does not generate automated tests or modify .feature files.
 ---
 
 # manual-execution
@@ -12,7 +12,7 @@ It exists for the scenarios that are not automated: because they can't be, becau
 
 Minimum input: `.feature` files of the IDs + plan + `.qa/integrations/device.md`. If any is missing, stop.
 
-Load only that. Don't load `CONTEXT.md` or other plans. Load the report template (`references/report-template.md`) only when you are about to write.
+Load only that. Don't load `CONTEXT.md` or other plans. Load the report template (`references/report-template.md`) only when you are about to write. Load `references/replay.md` if the dispatch is `save-replay`, if it carries a script that did not settle its ID or if CONFIG → "Replay scripts" is not `no`.
 
 ## Step 1 — Prepare the run
 
@@ -72,10 +72,13 @@ For the IDs with route `manual-human`, write `.qa/.tmp/<ID>/human-checklist.md`:
 
 In "To automate later" note the stable selectors you saw (role and name, test id, native id) for the scenarios tagged `@auto-candidate` or `@possible-auto`. If the team automates them later, the implementor starts from there.
 
+In "Replay scripts" note which scenarios can be repeated without the agent, with the draft of each one, and which can't and why. Don't save them yet: the human decides.
+
 ## Forbidden
 
 - `pass` without evidence, or with evidence from another run.
 - Editing `.feature` files, plan, test code or CONFIG.
+- Saving in `.qa/<domain>/replays/` a script the human did not approve, or reporting a red script as `fail` without walking it by hand.
 - Production.
 - Credentials, tokens or personal data in captures, file names, report or handoff.
 - Publishing results. `qa-document` does that, after the human's OK.

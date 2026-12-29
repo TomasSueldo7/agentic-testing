@@ -140,8 +140,10 @@ The same EXECUTE phase of the pipeline, without going through analysis or plan. 
 ```
 "run the manual regression of checkout" · "run AB-01 on the emulator"
   → resolve the IDs          (coordinator, by grep)
-  → EXECUTE                  (qa-tester, TASK: execute)
+  → run the replay scripts   (coordinator, one command; only the IDs that have one)
+  → EXECUTE                  (qa-tester, TASK: execute; only what the scripts did not settle)
   → GATE_EXECUTION
+  → save replay scripts      (optional: TASK: save-replay)
   → DOCUMENT                 (optional: report the execution)
 ```
 
@@ -151,6 +153,40 @@ How to resolve the IDs:
 - **Single IDs:** the ones the human named, even if they are automated. It is an extra execution: it does not change the route.
 - **"Verify bug X":** the scenarios that cite that bug in the report or in the tracker.
 
-Before dispatching, show in one line how many scenarios there are, in which environment and on which device. If there are more than 15, propose splitting them into rounds: each round is a report.
+Before dispatching, show in one line how many scenarios there are, how many have a replay script (`ls .qa/<domain>/replays/`), in which environment and on which device. If more than 15 have to be walked by hand, propose splitting them into rounds: each round is a report.
 
 Only approved scenarios are run. If the human describes something that is not in any `.feature`, offer to add it to the plan first.
+
+### Running the replay scripts
+
+You do it **yourself, without dispatching anyone**: that is what they are for. It also applies when EXECUTE comes from the pipeline. If the human asked for "without the script", skip it.
+
+1. `ls .qa/<domain>/replays/`. The IDs without a script go to EXECUTE.
+2. Up to date? `git log -1 --format=%cI` and `git status` of the `.feature` and of the script. If the `.feature` is newer, compare the script's Gherkin lines with the scenario: if they differ, it is `outdated` and goes to EXECUTE.
+3. From `device.md`, read the row "Repeat a walkthrough without the agent" and the allowed environments. Don't load the plan, the `manual-execution` skill or other files.
+4. Run all of them with a single command and the evidence in `.qa/.tmp/<ID>/evidence/`. Check with `ls` that each ID left its captures.
+
+| Script | What you do |
+|---|---|
+| Green, with captures | `pass`, by replay |
+| Green, without captures | To EXECUTE |
+| Red | **It is not a result.** To EXECUTE, with the step that failed in the dispatch: `REPLAY: AB-01 red at "<step>"` |
+| All red at the same point | It is the environment: stop and report |
+
+If everything got settled, write the report `.qa/<domain>/executions/<YYYY-MM-DD>-<slug>.md` yourself, without a handoff, and go to GATE_EXECUTION. If not, give the `pass` results by replay to `qa-tester` in the dispatch so there is a single report.
+
+```markdown
+# Manual execution — [title] — [YYYY-MM-DD]
+
+**Status:** draft
+**Plan:** `<domain>-<capability>`
+**Environment:** [name] · **Version / build:** [the one the capture shows, or "could not be determined"]
+**Run by:** replay scripts, with [command]
+**Evidence:** [folder]
+
+| ID | Scenario | Result | Class / reason | Evidence | Case |
+|---|---|---|---|---|---|
+| AB-01 | [title] | pass | by replay | [capture] | — |
+```
+
+Tell the human they can also run them without you, with that same command: it costs nothing that way, but there is no report.

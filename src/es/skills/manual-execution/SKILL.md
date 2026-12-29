@@ -1,6 +1,6 @@
 ---
 name: manual-execution
-description: Ejecuta escenarios Gherkin a mano sobre la app real con el driver de dispositivos del equipo (por ejemplo Playwright MCP, Maestro MCP o Appium MCP), guarda evidencia de cada resultado y redacta el informe de ejecución. Activar con "ejecuta estos escenarios a mano", "corre la regresión manual de X", "prueba AB-01 en el emulador", o cuando qa-tester recibe un despacho execute. No genera código de test ni modifica .feature.
+description: Ejecuta escenarios Gherkin a mano sobre la app real con el driver de dispositivos del equipo (por ejemplo Playwright MCP, Maestro MCP o Appium MCP), guarda evidencia de cada resultado y redacta el informe de ejecución. Si el equipo quiere, guarda un guion para repetir el recorrido sin el agente. Activar con "ejecuta estos escenarios a mano", "corre la regresión manual de X", "prueba AB-01 en el emulador", "guarda el guion de AB-01", o cuando qa-tester recibe un despacho execute o save-replay. No genera tests automatizados ni modifica .feature.
 ---
 
 # manual-execution
@@ -11,7 +11,7 @@ Existe para los escenarios que no se automatizan: porque no se puede, porque el 
 
 Input mínimo: `.feature` de los IDs + plan + `.qa/integrations/device.md`. Sin alguno, detente.
 
-Carga solo eso. No cargues `CONTEXT.md` ni otros planes. La plantilla del informe (`references/report-template.md`), recién al escribir.
+Carga solo eso. No cargues `CONTEXT.md` ni otros planes. La plantilla del informe (`references/report-template.md`), recién al escribir. `references/replay.md`, si el despacho es `save-replay`, si trae un guion que no resolvió o si CONFIG → "Guiones de repetición" no es `no`.
 
 ## Paso 1 — Preparar la corrida
 
@@ -71,10 +71,13 @@ Para los IDs con vía `manual-persona`, escribe `.qa/.tmp/<ID>/checklist-persona
 
 En "Para automatizar después" anota los selectores estables que viste (rol y nombre, test id, id nativo) de los escenarios cuyo tag es `@auto-candidate` o `@possible-auto`. Si el equipo los automatiza más adelante, el implementor arranca de ahí.
 
+En "Guiones" anota qué escenarios se pueden repetir sin el agente, con el borrador de cada uno, y cuáles no y por qué. No los guardes todavía: decide la persona.
+
 ## Prohibido
 
 - `pasa` sin evidencia, o con evidencia de otra corrida.
 - Editar `.feature`, plan, código de test o CONFIG.
+- Guardar en `.qa/<dominio>/replays/` un guion que la persona no aprobó, o informar como `falla` un guion rojo sin recorrerlo a mano.
 - Producción.
 - Credenciales, tokens o datos personales en capturas, nombres de archivo, informe o handoff.
 - Publicar resultados. Lo hace `qa-document`, después del OK de la persona.

@@ -34,6 +34,7 @@ Las preguntas frecuentes se responden con grep sobre los tags, que son la fuente
 | ¿Ya se analizó el issue X? | `ls .qa/.tmp/X/` (puede no estar: es temporal) y `grep -rln "X" .qa/*/CONTEXT.md` |
 | ¿Qué se ejecuta a mano en un plan? | `grep -nE "manual-(agente\|persona)" .qa/<dominio>/<capacidad>.md` |
 | ¿Cómo salió AB-01 la última vez que se ejecutó a mano? | `grep -rn "AB-01" .qa/*/executions/` y mirar la fecha más nueva |
+| ¿Qué escenarios se pueden repetir sin el agente? | `ls .qa/*/replays/` |
 | ¿Hay una decisión sobre Y? | `grep -n "Y" .qa/DECISIONS.md` |
 
 ## Qué cargar por tarea
@@ -57,4 +58,4 @@ Las preguntas frecuentes se responden con grep sobre los tags, que son la fuente
 | `DECISIONS.md` | Log de decisiones con responsable. Solo crece |
 | `conventions/` | Reglas de la casa para codegen |
 | `integrations/` | Cómo se usan acá los dispositivos (`device.md`), el test manager (`test-manager.md`) y, si hace falta, el tracker (`tracker.md`) |
-| `<dominio>/` | Una carpeta por dominio: `INDEX.md`, `CONTEXT.md`, planes, `executions/` (informes de ejecución manual) |
+| `<dominio>/` | Una carpeta por dominio: `INDEX.md`, `CONTEXT.md`, planes, `executions/` (informes de ejecución manual), `replays/` (guiones para repetirlos) |

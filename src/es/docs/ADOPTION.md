@@ -12,14 +12,14 @@ Hay dos formas. Traen lo mismo; elige una por repo.
 | Actualizar | Un comando, y "actualiza el paquete de testing" | Reemplazar carpetas, y "actualiza el paquete de testing" |
 | Conviene si | Lo usan varios proyectos, o quieres recibir versiones nuevas | No pueden instalar plugins, o quieren ver y versionar todo en el repo |
 
-`<origen>` es la dirección del repo del paquete: `organizacion/repo` si está en GitHub, o la URL completa de git en cualquier otro servidor. Hay un plugin por idioma: `agentic-testing-es` y `agentic-testing-en`. Instala solo uno.
+`{{ORIGIN}}` es el repo del paquete en GitHub. Si tu equipo lo tiene en otro servidor de git, usa la URL completa. Hay un plugin por idioma: `agentic-testing-es` y `agentic-testing-en`. Instala solo uno.
 
 ### Plugin en Claude Code
 
 En la raíz del repo de tests:
 
 ```
-claude plugin marketplace add <origen> --scope project
+claude plugin marketplace add {{ORIGIN}} --scope project
 claude plugin install agentic-testing-es@agentic-testing --scope project
 ```
 

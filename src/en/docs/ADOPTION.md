@@ -12,14 +12,14 @@ There are two ways. Both carry the same content; pick one per repo.
 | Updating | One command, and "update the testing package" | Replace folders, and "update the testing package" |
 | Best when | Several projects use it, or you want to get new versions | You can't install plugins, or want to see and version everything in the repo |
 
-`<source>` is the address of the package repo: `organization/repo` if it is on GitHub, or the full git URL on any other server. There is one plugin per language: `agentic-testing-en` and `agentic-testing-es`. Install only one.
+`{{ORIGIN}}` is the package repo on GitHub. If your team keeps it on another git server, use the full URL. There is one plugin per language: `agentic-testing-en` and `agentic-testing-es`. Install only one.
 
 ### Plugin on Claude Code
 
 At the root of the tests repo:
 
 ```
-claude plugin marketplace add <source> --scope project
+claude plugin marketplace add {{ORIGIN}} --scope project
 claude plugin install agentic-testing-en@agentic-testing --scope project
 ```
 

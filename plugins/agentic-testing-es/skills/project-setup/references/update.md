@@ -78,5 +78,6 @@ Reinicia la sesión para cargar agentes, skills y servers MCP.
 | Desde | Qué agregar al proyecto |
 |---|---|
 | Anterior a 3.0.0 | CONFIG: "Versión del paquete", "Ejecución manual y dispositivos" y "Test manager" (secciones del esqueleto). `.qa/integrations/device.md` si el equipo quiere ejecución manual por el agente (`connect-tools.md`). INDEX: las tareas de ejecución manual y documentación del esqueleto |
+| CONFIG con "Ejecución manual y dispositivos" pero sin "Guiones de repetición" | Esa fila en CONFIG y "Repetir un recorrido sin el agente" en cada superficie de `device.md` (`connect-tools.md`). INDEX: la consulta de `replays/` |
 | Anterior a 3.0.0, planes | Nada a mano: las columnas "Vía" y "Caso" se agregan la próxima vez que se expanda cada plan |
 | Layout viejo (`.qa/domains/`, `PLANS-INDEX.md`) | La migración del Paso 3d, dominio por dominio |

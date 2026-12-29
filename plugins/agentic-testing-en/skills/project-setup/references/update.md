@@ -78,5 +78,6 @@ Restart the session to load agents, skills and MCP servers.
 | From | What to add to the project |
 |---|---|
 | Older than 3.0.0 | CONFIG: "Package version", "Manual execution and devices" and "Test manager" (skeleton sections). `.qa/integrations/device.md` if the team wants manual execution by the agent (`connect-tools.md`). INDEX: the skeleton's manual execution and documentation tasks |
+| CONFIG with "Manual execution and devices" but without "Replay scripts" | That row in CONFIG and "Repeat a walkthrough without the agent" in each surface of `device.md` (`connect-tools.md`). INDEX: the `replays/` query |
 | Older than 3.0.0, plans | Nothing by hand: the "Route" and "Case" columns are added the next time each plan is expanded |
 | Old layout (`.qa/domains/`, `PLANS-INDEX.md`) | The Step 3d migration, domain by domain |

@@ -54,7 +54,7 @@ Mapea cada escenario del despacho con vía `automatizar` (`@auto-candidate`, y `
 
 Busca primero si ya existe código para esa pantalla o endpoint (`grep` por nombres de la pantalla, del endpoint o del prefijo de ID). No crees un page object gemelo.
 
-**Selectores desde la app real.** Si `.qa/integrations/device.md` tiene un driver verificado para la superficie, abre la pantalla y lee los selectores del árbol de accesibilidad en vez de adivinarlos. Respeta sus reglas de uso. Si un informe de `.qa/<dominio>/executions/` o su handoff ya los anotó, parte de ahí. Sin driver, sácalos del código del producto o de los tests existentes, y anota en el enfoque los que no pudiste confirmar.
+**Selectores desde la app real.** Si `.qa/integrations/device.md` tiene un driver verificado para la superficie, abre la pantalla y lee los selectores del árbol de accesibilidad en vez de adivinarlos. Respeta sus reglas de uso. Si un informe de `.qa/<dominio>/executions/` o su handoff ya los anotó, o hay un guion en `.qa/<dominio>/replays/`, parte de ahí: un guion es un borrador, no un test que cumpla las convenciones. Sin driver, sácalos del código del producto o de los tests existentes, y anota en el enfoque los que no pudiste confirmar.
 
 ## Paso 3 — Implementar
 

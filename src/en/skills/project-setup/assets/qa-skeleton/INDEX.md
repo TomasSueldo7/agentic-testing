@@ -34,6 +34,7 @@ Frequent questions are answered with grep over the tags, which are the source of
 | Was issue X already analyzed? | `ls .qa/.tmp/X/` (may be missing: it is temporary) and `grep -rln "X" .qa/*/CONTEXT.md` |
 | What is run by hand in a plan? | `grep -nE "manual-(agent\|human)" .qa/<domain>/<capability>.md` |
 | How did AB-01 go the last time it was run by hand? | `grep -rn "AB-01" .qa/*/executions/` and look at the newest date |
+| Which scenarios can be repeated without the agent? | `ls .qa/*/replays/` |
 | Is there a decision about Y? | `grep -n "Y" .qa/DECISIONS.md` |
 
 ## What to load per task
@@ -57,4 +58,4 @@ Frequent questions are answered with grep over the tags, which are the source of
 | `DECISIONS.md` | Decision log with owner. Append-only |
 | `conventions/` | House rules for codegen |
 | `integrations/` | How devices (`device.md`), the test manager (`test-manager.md`) and, if needed, the tracker (`tracker.md`) are used here |
-| `<domain>/` | One folder per domain: `INDEX.md`, `CONTEXT.md`, plans, `executions/` (manual execution reports) |
+| `<domain>/` | One folder per domain: `INDEX.md`, `CONTEXT.md`, plans, `executions/` (manual execution reports), `replays/` (scripts to repeat them) |

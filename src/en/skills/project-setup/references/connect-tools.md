@@ -51,6 +51,20 @@ With more than one device connected, ask which one is used and note its identifi
 
 **Verification:** open the app in an allowed environment, read a text on the first screen, save a capture and check that the file exists and is not empty. Only then `verified <date>`.
 
+### Repeat a walkthrough without the agent
+
+Optional. Fill in that row of `device.md` with the file format and the command that runs one script or the whole folder and leaves the captures where it is told to.
+
+| Surface | Starting points | Keep in mind |
+|---|---|---|
+| Web | A Playwright spec, with `npx playwright test` | It needs `@playwright/test` in the repo: the MCP alone is not enough. Playwright MCP returns the code of each action it performs, which works as a draft. If the repo's configuration does not look at `.qa/`, use a separate one for the scripts |
+| Mobile | A Maestro flow, with `maestro test` | Same binary as the MCP. With Appium you need a client in the repo |
+| API | A script with `curl` or the HTTP client the repo already uses | It has to stop if the status or the body are not the expected ones |
+
+Use the framework the repo already has first. Installing something just for this needs an OK. If there is no way, the row goes as `not available` and replay scripts are not offered.
+
+**Verification:** run a minimal script (open the app, check a text, capture) and see the green, the capture on disk and a red when the expected text is changed. The command asks for permission the first time: offer to allow it.
+
 ---
 
 ## Test manager

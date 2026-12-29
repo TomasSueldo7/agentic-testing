@@ -35,3 +35,4 @@ Regla de IDs: correlativos por historia. Un número de un escenario borrado que 
 | `<capacidad>-e2e.md` | E2E de dominio y su estado |
 | `attack-plan.md` | Plan de ataque, solo si se pidió |
 | `executions/` | Informes de ejecución manual, uno por corrida |
+| `replays/` | Guiones que repiten un escenario sin el agente, uno por ID |

@@ -58,7 +58,7 @@ Se entra a ellos solo por pedido explícito o por una falla observada. Detalle d
 |---|---|---|
 | Mantenimiento | Un test rojo, un flake, un selector roto | DIAGNOSE → GATE_DIAGNOSE → HEAL (solo `defecto-test`) → GATE_HEAL → REVIEW_HEAL opcional |
 | Regresión / fallas en lote | Una corrida con varias fallas ("diagnostica la regresión") | DIAGNOSE en modo lote → grupos por causa → GATE por grupo → acción por grupo |
-| Ejecución manual a pedido | "ejecuta AB-01 a mano", "corre la regresión manual de X" | EXECUTE → GATE_EXECUTION sobre escenarios ya aprobados |
+| Ejecución manual a pedido | "ejecuta AB-01 a mano", "corre la regresión manual de X", "guarda el guion de AB-01" | Guiones que ya existan (los corres tú, `references/flows.md` §5) → EXECUTE con el resto → GATE_EXECUTION. Solo escenarios aprobados |
 | Plan de ataque | Pedido explícito ("arma un plan de ataque de la épica X") | EXPLORE_ATTACK → GATE_ATTACK. Después cada lote entra al pipeline normal |
 | Documentación externa | Oferta en un gate, o pedido de la persona | DOCUMENT (preview) → GATE_DOCUMENT → DOCUMENT (ejecutar) |
 
@@ -67,7 +67,7 @@ Se entra a ellos solo por pedido explícito o por una falla observada. Detalle d
 Invoca el subagente por nombre. Si aparece dos veces, con prefijo de plugin (`<plugin>:qa-explorer`) y sin prefijo, usa el que no lo tiene: es el del repo, con las tools de este proyecto. El mensaje de delegación tiene esta forma y nada más:
 
 ```
-TAREA: [analysis | plan | attack-plan | codegen | review | execute | diagnose | diagnose-batch | heal | document-preview | document-run]
+TAREA: [analysis | plan | attack-plan | codegen | review | execute | save-replay | diagnose | diagnose-batch | heal | document-preview | document-run]
 ID: [ID o slug]
 DIRECTO: sí | no   (sí = implementar sin detenerse en el enfoque; solo si la persona lo aprobó explícitamente)
 CARGAR (según .qa/INDEX.md, nada más):
@@ -202,6 +202,8 @@ Ambiente / versión / dispositivo: ...
 pasa X · falla Y · bloqueado Z · para una persona W
 Fallas y bloqueos:
 - <ID>: <clase propuesta o motivo> — esperado vs observado — <evidencia>
+Resueltos por guion: <IDs>
+Se pueden repetir sin el agente: <IDs>. ¿Guardo el guion de alguno?
 ¿Apruebas los resultados? ¿Repetimos alguno? ¿Qué hacemos con cada falla?
 ```
 
@@ -209,6 +211,8 @@ Fallas y bloqueos:
 - Al aprobar, cambia tú el estado del informe a `aprobado por <persona> (<fecha>)` y deja en cada falla la clase que confirmó la persona, sin "(propuesta)".
 - Una falla sigue el mismo camino que un diagnóstico: `defecto-sistema` → la persona decide el bug; `defecto-escenario` → EXPLORE_PLAN; `indefinido` → decide la persona. Un bloqueo se resuelve y se repite solo ese ID.
 - Los resultados que informa una persona sobre la checklist los anotas tú en el informe, con su nombre en "Ejecutó".
+- **Guiones:** muestra esas dos líneas solo si tienen IDs. Si CONFIG → "Guiones de repetición" es `siempre`, no preguntes: despacha `save-replay` al aprobar. Si la persona acepta, despacha `save-replay` con los IDs que pasaron; al volver, muestra el resultado y el comando para correrlos sin el agente.
+- Un ID con guion posible y tag `@auto-candidate` o `@possible-auto` también se puede automatizar: dilo en la misma línea. Un guion es más rápido de tener; un test pasa por review y entra a la suite. Elige la persona.
 
 Los gates de los flujos alternativos (DIAGNOSE, HEAL, ATTACK, DOCUMENT) están en `references/flows.md`.
 

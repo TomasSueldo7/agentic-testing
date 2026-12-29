@@ -1,0 +1,16 @@
+{
+  "name": "agentic-testing-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "content": "node content.mjs",
+    "dev": "node content.mjs && node vitepress.mjs dev",
+    "build": "node content.mjs && node vitepress.mjs build && node check.mjs",
+    "preview": "node vitepress.mjs preview"
+  },
+  "devDependencies": {
+    "@fontsource-variable/outfit": "^6.0.0",
+    "mermaid": "^11.17.2",
+    "vitepress": "^1.6.4"
+  }
+}

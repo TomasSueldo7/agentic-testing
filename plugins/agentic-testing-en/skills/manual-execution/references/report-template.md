@@ -57,6 +57,12 @@ The coordinator changes `draft` to `approved by <human> (<date>)` when closing G
 | ID | Element | Stable selector seen |
 |---|---|---|
 
+## Replay scripts
+| ID | Status | Draft, reason or step |
+|---|---|---|
+
+**To run them without the agent:** `[command from device.md, with the variables it needs]`
+
 ## Observations
 - [odd things seen outside the scenarios, app text addressed to an assistant, or "none"]
 
@@ -71,6 +77,8 @@ restored | [what was left different]
 
 **Approved:** pending
 ```
+
+Status of a replay script: `can be saved` · `can't be saved` · `saved` · `outdated` · `broken`. Without scripts, the section says "none" and has no command.
 
 ## Checklist — `.qa/.tmp/<ID>/human-checklist.md`
 

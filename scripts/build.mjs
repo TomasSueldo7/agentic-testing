@@ -16,14 +16,11 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { AUTHOR, LICENSE, LICENSE_TEXT, ORIGIN, REPO_URL, ROOT, SITE_URL, VERSION } from './meta.mjs';
 import { zip } from './zip.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-const VERSION = PKG.version;
 const MARKETPLACE = 'agentic-testing';
-const OWNER = { name: 'Agentic Testing' };
+const OWNER = { name: AUTHOR };
 const pluginName = (lang) => `agentic-testing-${lang}`;
 
 const TEXT = {
@@ -59,12 +56,12 @@ function walk(dir, base = dir) {
   }).sort();
 }
 
-/** Lee una carpeta de src/ como ruta -> Buffer, con LF y la versión puesta. */
+/** Lee una carpeta de src/ como ruta -> Buffer, con LF, la versión y el origen puestos. */
 function load(dir) {
   const files = new Map();
   for (const f of walk(dir)) {
     const raw = readFileSync(join(dir, f));
-    files.set(f, isText(f) ? Buffer.from(raw.toString('utf8').replace(/\r\n/g, '\n').replaceAll('{{VERSION}}', VERSION)) : raw);
+    files.set(f, isText(f) ? Buffer.from(raw.toString('utf8').replace(/\r\n/g, '\n').replaceAll('{{VERSION}}', VERSION).replaceAll('{{ORIGIN}}', ORIGIN)) : raw);
   }
   return files;
 }
@@ -137,6 +134,7 @@ function copyVariant(lang, s) {
   put(out, 'cursor/.cursor/agents/', mapAgents(s.agents, (t, f) => toCursorAgent(t, lang, f, false)));
   out.set('cursor/.cursor/rules/agentic-testing.mdc', Buffer.from(`---\ndescription: ${TEXT[lang].rule}\nalwaysApply: true\n---\n\n${s.rules}`));
   put(out, '', s.docs);
+  if (LICENSE_TEXT) out.set('LICENSE', LICENSE_TEXT);
   return out;
 }
 
@@ -148,6 +146,8 @@ function pluginVariant(lang, s) {
     version: VERSION,
     description: TEXT[lang].description,
     author: OWNER,
+    ...(SITE_URL && { homepage: SITE_URL, repository: REPO_URL }),
+    ...(LICENSE && { license: LICENSE }),
     keywords: KEYWORDS,
   };
   const out = new Map();
@@ -157,6 +157,7 @@ function pluginVariant(lang, s) {
   put(out, 'agents/', mapAgents(s.agents, (t, f) => toPluginAgent(t, lang, f)));
   put(out, 'cursor/agents/', mapAgents(s.agents, (t, f) => toCursorAgent(t, lang, f, true)));
   put(out, '', s.readme);
+  if (LICENSE_TEXT) out.set('LICENSE', LICENSE_TEXT);
   return out;
 }
 

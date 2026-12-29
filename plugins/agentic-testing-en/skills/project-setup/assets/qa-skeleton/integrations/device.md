@@ -31,6 +31,7 @@ One table per connected surface. Copy the block.
 | Know the version or build | no | TODO |
 | Read console, network or logs | no | TODO |
 | Record video | no | TODO |
+| Repeat a walkthrough without the agent | no | TODO (file format and command to run one or all; see `replays/`) |
 | Change permissions, network or orientation, and restore them | no | TODO |
 
 ## Where it can run

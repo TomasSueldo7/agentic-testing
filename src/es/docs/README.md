@@ -4,23 +4,22 @@ Flujo de testing agéntico con **una persona en el ciclo**. La persona habla sol
 
 ```
 Persona  ←→  Coordinador (sesión principal, skill qa-orchestrate)
-                  │
-   ┌──────────────┼─────────────┬────────────────┬───────────────┬──────────────┐
-   ▼              ▼             ▼                ▼               ▼              ▼
-Explorer     Implementor    Reviewer         Tester         Diagnostic     Documenter (opcional)
-navigate-reqs  test-codegen  test-review  manual-execution  test-diagnose  qa-document
-test-planning
-                  ▲
-                  └── heal SOLO después de un diagnóstico aprobado
+                │
+                ├─ Explorer      navigate-reqs, test-planning
+                ├─ Implementor   test-codegen
+                ├─ Reviewer      test-review
+                ├─ Tester        manual-execution
+                ├─ Diagnostic    test-diagnose
+                └─ Documenter    qa-document (opcional)
 ```
+
+El Implementor repara un test (heal) solo después de un diagnóstico aprobado.
 
 - **Pipeline:** análisis → plan Gherkin → código → review, con un gate humano entre cada fase. Automatizar es el camino por defecto.
 - **Ejecución manual por el agente:** lo que no se puede o no se quiere automatizar lo ejecuta `qa-tester` en la app real (navegador, emulador, dispositivo o API), con evidencia e informe.
 - **Cualquier herramienta:** el pipeline pide capacidades, no marcas. El setup conecta el driver de dispositivos y el test manager que use el equipo.
 - **Flujos alternativos** (nunca automáticos): mantenimiento (diagnóstico → heal), regresión en lote (agrupar fallas por causa), plan de ataque de una épica (solo a pedido), ejecución manual a pedido, documentación externa (opcional).
 - **Setup:** `project-setup` detecta el repo y entrevista al equipo; cada decisión queda registrada con su responsable.
-
-Esta versión une lo mejor de las dos generaciones anteriores (el catálogo de codegen y el setup del linaje de julio, y la arquitectura orquestada de septiembre) con lo aprendido en un proyecto real (Maestro + Playwright, Jira, decenas de dominios).
 
 ## Qué hay en este paquete
 
@@ -83,6 +82,7 @@ El objetivo es que cada agente cargue **solo** los archivos que su tarea necesit
     <capacidad>-e2e.md   E2E de dominio
     attack-plan.md       solo si se pidió
     executions/          informes de ejecución manual, uno por corrida
+    replays/             guiones para repetir una ejecución manual sin el agente
   .tmp/<ID>/             análisis, gaps, handoffs, exports (gitignored)
 ```
 
@@ -134,6 +134,8 @@ El pipeline trabaja issue por issue. Agrupar una épica entera en lotes es útil
 ### 10. Sin evidencia no hay `pasa`
 
 `qa-tester` maneja la app como una persona y guarda una captura de cada `Then`. Una falla se repite desde un estado limpio antes de informarla. La persona aprueba los resultados mirando la evidencia, y solo un informe aprobado se publica.
+
+Si un escenario manual se va a repetir, el agente ofrece guardar un **guion**: la próxima vez se corre con un comando, sin gastar otra ejecución del agente. Un guion en verde con capturas vale como `pasa`; uno en rojo no es un resultado, y el agente recorre a mano solo ese escenario. No reemplaza a un test automatizado: no pasa por review ni entra a la suite.
 
 ### 11. Las herramientas se conectan por capacidades
 

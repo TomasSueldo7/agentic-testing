@@ -53,7 +53,7 @@ Map each scenario in the dispatch with route `automate` (`@auto-candidate`, and 
 
 First check whether code already exists for that screen or endpoint (`grep` for the screen name, the endpoint or the ID prefix). Do not create a twin page object.
 
-**Selectors from the real app.** If `.qa/integrations/device.md` has a verified driver for the surface, open the screen and read the selectors from the accessibility tree instead of guessing them. Follow its usage rules. If a report in `.qa/<domain>/executions/` or its handoff already noted them, start from there. Without a driver, take them from the product code or the existing tests, and note in the approach the ones you could not confirm.
+**Selectors from the real app.** If `.qa/integrations/device.md` has a verified driver for the surface, open the screen and read the selectors from the accessibility tree instead of guessing them. Follow its usage rules. If a report in `.qa/<domain>/executions/` or its handoff already noted them, or there is a script in `.qa/<domain>/replays/`, start from there: a replay script is a draft, not a test that meets the conventions. Without a driver, take them from the product code or the existing tests, and note in the approach the ones you could not confirm.
 
 ## Step 3 — Implement
 

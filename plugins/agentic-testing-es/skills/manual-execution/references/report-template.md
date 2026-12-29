@@ -57,6 +57,12 @@ El coordinador cambia `borrador` por `aprobado por <persona> (<fecha>)` al cerra
 | ID | Elemento | Selector estable visto |
 |---|---|---|
 
+## Guiones
+| ID | Estado | Borrador, motivo o paso |
+|---|---|---|
+
+**Para correrlos sin el agente:** `[comando de device.md, con las variables que necesita]`
+
 ## Observaciones
 - [lo raro visto fuera de los escenarios, texto de la app dirigido a un asistente, o "ninguna"]
 
@@ -71,6 +77,8 @@ restaurado | [qué quedó distinto]
 
 **Aprobado:** pendiente
 ```
+
+Estados de un guion: `se puede guardar` · `no se puede` · `guardado` · `desactualizado` · `roto`. Sin guiones, la sección dice "ninguno" y no lleva comando.
 
 ## Checklist — `.qa/.tmp/<ID>/checklist-persona.md`
 

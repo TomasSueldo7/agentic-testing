@@ -31,6 +31,7 @@ Una tabla por superficie conectada. Copia el bloque.
 | Saber la versión o el build | no | TODO |
 | Leer consola, red o logs | no | TODO |
 | Grabar video | no | TODO |
+| Repetir un recorrido sin el agente | no | TODO (formato del archivo y comando para correr uno o todos; ver `replays/`) |
 | Cambiar permisos, red u orientación, y restaurarlos | no | TODO |
 
 ## Dónde se puede ejecutar

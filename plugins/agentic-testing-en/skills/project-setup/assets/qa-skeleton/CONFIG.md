@@ -105,6 +105,7 @@ Whatever is not automated is run by `qa-tester` on the real app, or by a human w
 | Default route for what can be automated | automate (`automate` / `manual-agent` / `manual-human`) | |
 | Evidence | `.qa/.tmp/<ID>/evidence/` | |
 | Execution report | `.qa/<domain>/executions/<YYYY-MM-DD>-<slug>.md` | |
+| Replay scripts | offer (`offer` / `always` / `no`), in `.qa/<domain>/replays/` | |
 
 ## Code conventions (codegen)
 

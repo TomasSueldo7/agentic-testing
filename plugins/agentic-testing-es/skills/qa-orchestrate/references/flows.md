@@ -140,8 +140,10 @@ La misma fase EXECUTE del pipeline, sin pasar por análisis ni plan. Sirve para 
 ```
 "corre la regresión manual de checkout" · "ejecuta AB-01 en el emulador"
   → resolver los IDs         (coordinador, por grep)
-  → EXECUTE                  (qa-tester, TAREA: execute)
+  → correr los guiones       (coordinador, un comando; solo los IDs que tienen)
+  → EXECUTE                  (qa-tester, TAREA: execute; solo lo que no se resolvió por guion)
   → GATE_EXECUTION
+  → guardar guiones          (opcional: TAREA: save-replay)
   → DOCUMENT                 (opcional: reportar la ejecución)
 ```
 
@@ -151,6 +153,40 @@ Cómo resolver los IDs:
 - **IDs sueltos:** los que dijo la persona, aunque estén automatizados. Es una ejecución extra: no cambia la vía.
 - **"Verifica el bug X":** los escenarios que citan ese bug en el informe o en el tracker.
 
-Antes de despachar, muestra en una línea cuántos escenarios son, en qué ambiente y en qué dispositivo. Si son más de 15, propone partirlos en tandas: cada tanda es un informe.
+Antes de despachar, muestra en una línea cuántos escenarios son, cuántos tienen guion (`ls .qa/<dominio>/replays/`), en qué ambiente y en qué dispositivo. Si los que se recorren a mano son más de 15, propone partirlos en tandas: cada tanda es un informe.
 
 Solo se ejecutan escenarios aprobados. Si la persona describe algo que no está en ningún `.feature`, ofrece agregarlo al plan primero.
+
+### Correr los guiones
+
+Lo haces **tú, sin despachar a nadie**: para eso existen. Vale también cuando EXECUTE viene del pipeline. Si la persona pidió "sin guion", saltéalo.
+
+1. `ls .qa/<dominio>/replays/`. Los IDs sin guion van a EXECUTE.
+2. ¿Vigentes? `git log -1 --format=%cI` y `git status` del `.feature` y del guion. Si el `.feature` es más nuevo, compara las líneas Gherkin del guion con el escenario: si difieren, está `desactualizado` y va a EXECUTE.
+3. De `device.md`, lee la fila "Repetir un recorrido sin el agente" y los ambientes permitidos. No cargues el plan, la skill `manual-execution` ni otros archivos.
+4. Corre todos con un solo comando y la evidencia en `.qa/.tmp/<ID>/evidence/`. Comprueba con `ls` que cada ID dejó sus capturas.
+
+| Guion | Qué haces |
+|---|---|
+| Verde, con capturas | `pasa`, por guion |
+| Verde, sin capturas | A EXECUTE |
+| Rojo | **No es un resultado.** A EXECUTE, con el paso que falló en el despacho: `GUION: AB-01 rojo en "<paso>"` |
+| Todos rojos en el mismo punto | Es el entorno: detente e informa |
+
+Si quedó todo resuelto, escribe tú el informe `.qa/<dominio>/executions/<AAAA-MM-DD>-<slug>.md`, sin handoff, y pasa a GATE_EXECUTION. Si no, dale los `pasa` por guion a `qa-tester` en el despacho para que salga un solo informe.
+
+```markdown
+# Ejecución manual — [título] — [AAAA-MM-DD]
+
+**Estado:** borrador
+**Plan:** `<dominio>-<capacidad>`
+**Ambiente:** [nombre] · **Versión / build:** [la que muestre la captura, o "no se pudo determinar"]
+**Ejecutó:** guiones de repetición, con [comando]
+**Evidencia:** [carpeta]
+
+| ID | Escenario | Resultado | Clase / motivo | Evidencia | Caso |
+|---|---|---|---|---|---|
+| AB-01 | [título] | pasa | por guion | [captura] | — |
+```
+
+Dile a la persona que también puede correrlos sin ti, con ese mismo comando: así no gasta nada, pero no queda informe.
