@@ -4,6 +4,8 @@ Read `.qa/CONFIG.md` → Tracker. If `Type` is `none`, don't use this file: the 
 
 This skill **only reads**. Writing to a tracker (comments, subtasks, linked issues) is `qa-document`'s job, with the human's OK.
 
+If `.qa/integrations/tracker.md` exists, read it, and it wins over what is below: it has this team's exact tools and names.
+
 Tool names change depending on the connected MCP. Use the operations below with whatever tools you have; if you have none, ask for the content.
 
 ## ID resolution

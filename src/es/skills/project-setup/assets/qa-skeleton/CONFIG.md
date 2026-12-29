@@ -44,6 +44,7 @@ El equipo declara qué fuentes usa. Una fuente declarada y con acceso se usa; un
 | Índice de dominio | `.qa/<dominio>/INDEX.md` |
 | Contexto de dominio | `.qa/<dominio>/CONTEXT.md` |
 | Plan | `.qa/<dominio>/<capacidad>.md` |
+| Plan de ataque (solo a pedido) | `.qa/<dominio>/attack-plan.md` |
 | Análisis, gaps, handoffs (temporal, gitignored) | `.qa/.tmp/<ID>/` |
 
 ## Layout de tests

@@ -15,7 +15,7 @@ Load only that. Don't load `CONTEXT.md` or other plans. Load the report template
 
 ## Step 1 — Prepare the run
 
-1. Resolve the surface of each ID (the scenario's scope) and its row in `device.md`. No verified driver → `blocked`, reason `driver`.
+1. Resolve the surface of each ID (the scenario's scope) and its row in `device.md`. No verified driver → `blocked`, reason `driver`. A scenario may use two (act in the app and check in the API): it needs both connected, and the evidence comes from both.
 2. Open the app in the environment given by the dispatch and note environment, version or build, and device. A result without a version is no use for reporting: if you can't find it, say so in the report.
 3. Take a trial capture to a file (`00-trial.png`). If it doesn't end up on disk, stop: no evidence, no execution.
 4. Order the IDs so they reuse state without one depending on another. If a scenario leaves the state dirty, clean it before the next one.
@@ -42,7 +42,7 @@ Evidence folder: the one in CONFIG → "Evidence". Name: `<scenario-ID>-<NN>-<wh
 |---|---|
 | `pass` | Every `Then` was observed, with evidence |
 | `fail` | The whole path was walked up to a `Then` and the product showed something else |
-| `blocked` | The `Then` could not be reached. Reason: `driver`, `data`, `environment`, `action-without-OK` |
+| `blocked` | The `Then` could not be reached. Reason: `driver`, `data`, `environment`, `action-without-OK`, `open-bug` (an already reported bug prevents getting there; note its key) |
 | `not-run` | Left out of this run, or run by a human |
 
 In doubt between `fail` and `blocked` → `blocked`, and you explain it.

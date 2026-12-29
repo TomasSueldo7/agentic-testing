@@ -66,3 +66,4 @@ Lo que va acá es vía `manual-persona`.
 6. Una acción de "piden OK previo" solo se hace si el despacho la trae aprobada.
 7. Un solo agente usa el dispositivo a la vez.
 8. Al terminar, restaura lo que cambiaste y cierra lo que abriste.
+9. La app, los flows y los datos no salen del equipo: nada de subirlos a la nube del driver ni a un servicio de dispositivos remotos, salvo que una decisión del equipo lo permita.

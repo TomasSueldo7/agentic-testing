@@ -43,7 +43,7 @@ Puntos de partida conocidos. Son ejemplos: cualquier otro sirve si cubre las cap
 | Superficie | Opciones habituales | A tener en cuenta |
 |---|---|---|
 | Web | Playwright MCP (`npx @playwright/mcp@latest`), Chrome DevTools MCP | Playwright MCP guarda la captura si se le pasa `filename`. `--isolated` arranca sin sesión previa |
-| Mobile | Maestro MCP (`maestro mcp`), Appium MCP (`npx appium-mcp@latest`), Mobile MCP (`npx @mobilenext/mobile-mcp@latest`) | La captura de Maestro MCP vuelve en el chat y **no queda en disco**: usa `takeScreenshot` en un flow o el comando del sistema (`adb exec-out screencap -p > archivo.png`, `xcrun simctl io booted screenshot archivo.png`) |
+| Mobile | Maestro MCP (`maestro mcp`), Appium MCP (`npx appium-mcp@latest`), Mobile MCP (`npx @mobilenext/mobile-mcp@latest`) | La captura de Maestro MCP vuelve en el chat y **no queda en disco**: usa `takeScreenshot` en un flow o el comando del sistema (`adb exec-out screencap -p > archivo.png`, `xcrun simctl io booted screenshot archivo.png`). Si dos sesiones arrancan en el mismo instante, una puede quedar sin Maestro (choque de puerto): se reconecta con `/mcp` o reiniciando la sesión |
 | Escritorio | Playwright MCP por CDP si la app es Electron o WebView2; un MCP de control de escritorio | Lo que se dibuja en un canvas no aparece en el árbol: anótalo en "Qué no alcanza el driver" |
 | API | Cliente HTTP del entorno (`curl`) | No hace falta un MCP. La evidencia es request y response sin tokens |
 

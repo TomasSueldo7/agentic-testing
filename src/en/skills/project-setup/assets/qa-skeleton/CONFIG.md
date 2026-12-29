@@ -44,6 +44,7 @@ The team declares which sources it uses. A declared source with access is used; 
 | Domain index | `.qa/<domain>/INDEX.md` |
 | Domain context | `.qa/<domain>/CONTEXT.md` |
 | Plan | `.qa/<domain>/<capability>.md` |
+| Attack plan (only on request) | `.qa/<domain>/attack-plan.md` |
 | Analysis, gaps, handoffs (temporary, gitignored) | `.qa/.tmp/<ID>/` |
 
 ## Test layout

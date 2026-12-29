@@ -18,6 +18,8 @@ It's useful when many stories have to be tackled together: group them into **bat
 
 ## File — `.qa/<domain>/attack-plan.md`
 
+If CONFIG → "QA artifact layout" gives it another name, use that one wherever this and the other skills say `attack-plan.md`.
+
 ```markdown
 # Attack plan — [epic / domain]
 

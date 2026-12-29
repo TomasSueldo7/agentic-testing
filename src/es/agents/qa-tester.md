@@ -2,6 +2,7 @@
 name: qa-tester
 description: Ejecuta escenarios Gherkin a mano sobre la app real, como lo haría una persona, usando el driver de dispositivos del equipo (navegador, emulador, dispositivo o cliente HTTP). Guarda evidencia, marca pasa, falla o bloqueado y redacta el informe. Usar para los escenarios con vía manual o cuando la persona pida correr escenarios o una regresión manual. No escribe código de test ni toca .feature. No habla con la persona.
 tools: Read, Write, Edit, Grep, Glob, Bash, mcp__playwright__*, mcp__maestro__*, mcp__appium-mcp__*, mcp__mobile-mcp__*
+disallowedTools: mcp__maestro__run_on_cloud
 skills: manual-execution
 model: inherit
 maxTurns: 120

@@ -4,6 +4,8 @@ Lee `.qa/CONFIG.md` → Tracker. Si `Tipo` es `none`, no uses este archivo: el i
 
 Esta skill **solo lee**. Escribir en un tracker (comentarios, subtareas, issues vinculados) es trabajo de `qa-document`, con OK de la persona.
 
+Si existe `.qa/integrations/tracker.md`, léelo y gana sobre lo de abajo: tiene las tools exactas y los nombres de este equipo.
+
 Los nombres de tool cambian según el MCP conectado. Usa las operaciones de abajo con las tools que tengas; si no tienes ninguna, pide el contenido.
 
 ## Resolución de ID

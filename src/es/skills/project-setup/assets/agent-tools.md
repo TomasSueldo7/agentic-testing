@@ -39,6 +39,8 @@ tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, mcp__<server>__getAccessib
 
 Se agrega el server entero (`mcp__playwright__*`), no tool por tool. Los agentes vienen con los nombres habituales (`playwright`, `maestro`, `appium-mcp`, `mobile-mcp`): una entrada de un server que no está conectado se ignora. Si el equipo registró el server con otro nombre, o usa otro driver, cámbialo en los cuatro agentes.
 
+Revisa si el server trae tools que suben algo afuera (la app, los flows, capturas) y agrégalas a `disallowedTools` en los cuatro agentes. Maestro MCP tiene `run_on_cloud`: ya viene bloqueada.
+
 Si un subagente dice que no tiene tools para manejar la app, la causa casi siempre es esta línea, no el MCP.
 
 Si el equipo no declaró tracker ni fuentes, el explorer no recibe tools de MCP: trabaja con texto pegado y archivos locales.

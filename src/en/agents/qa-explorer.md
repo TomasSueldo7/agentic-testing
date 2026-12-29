@@ -2,6 +2,7 @@
 name: qa-explorer
 description: Analyzes requirements and builds or expands Gherkin plans. Use when the coordinator asks for the analysis of a ticket, PRD, story or design, a scenario plan, or an epic attack plan. Reads the tracker and the declared sources. Does not generate code. Does not talk to the human.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, mcp__playwright__*, mcp__maestro__*, mcp__appium-mcp__*, mcp__mobile-mcp__*
+disallowedTools: mcp__maestro__run_on_cloud
 skills: navigate-reqs, test-planning
 model: inherit
 maxTurns: 40

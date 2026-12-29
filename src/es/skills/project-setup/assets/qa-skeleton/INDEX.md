@@ -56,5 +56,5 @@ Las preguntas frecuentes se responden con grep sobre los tags, que son la fuente
 | `CONFIG.md` | Configuración vigente del proyecto. Solo estado actual |
 | `DECISIONS.md` | Log de decisiones con responsable. Solo crece |
 | `conventions/` | Reglas de la casa para codegen |
-| `integrations/` | Cómo se usan acá los dispositivos (`device.md`) y el test manager (`test-manager.md`) |
+| `integrations/` | Cómo se usan acá los dispositivos (`device.md`), el test manager (`test-manager.md`) y, si hace falta, el tracker (`tracker.md`) |
 | `<dominio>/` | Una carpeta por dominio: `INDEX.md`, `CONTEXT.md`, planes, `executions/` (informes de ejecución manual) |

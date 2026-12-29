@@ -2,7 +2,7 @@
 name: qa-diagnostic
 description: Diagnoses a red test or groups the failures of a run by cause (regression). Classifies system-defect, scenario-defect, test-defect, infra or undetermined, with evidence. Use in maintenance, not as a pipeline phase. Read-only. Does not talk to the human. Does not heal.
 tools: Read, Grep, Glob, Bash, mcp__playwright__*, mcp__maestro__*, mcp__appium-mcp__*, mcp__mobile-mcp__*
-disallowedTools: Write, Edit
+disallowedTools: Write, Edit, mcp__maestro__run_on_cloud
 skills: test-diagnose
 model: inherit
 maxTurns: 40

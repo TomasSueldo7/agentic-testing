@@ -15,7 +15,7 @@ Carga solo eso. No cargues `CONTEXT.md` ni otros planes. La plantilla del inform
 
 ## Paso 1 — Preparar la corrida
 
-1. Resuelve la superficie de cada ID (scope del escenario) y su fila en `device.md`. Sin driver verificado → `bloqueado`, motivo `driver`.
+1. Resuelve la superficie de cada ID (scope del escenario) y su fila en `device.md`. Sin driver verificado → `bloqueado`, motivo `driver`. Un escenario puede usar dos (actuar en la app y comprobar en la API): necesita las dos conectadas, y la evidencia es de las dos.
 2. Abre la app en el ambiente del despacho y anota ambiente, versión o build y dispositivo. Un resultado sin versión no sirve para reportar: si no la encuentras, dilo en el informe.
 3. Haz una captura de prueba a archivo (`00-prueba.png`). Si no queda en disco, detente: sin evidencia no hay ejecución.
 4. Ordena los IDs para reutilizar estado sin que uno dependa de otro. Si un escenario ensucia el estado, límpialo antes del siguiente.
@@ -42,7 +42,7 @@ Carpeta de evidencia: la de CONFIG → "Evidencia". Nombre: `<ID-escenario>-<NN>
 |---|---|
 | `pasa` | Se observaron todos los `Then`, con evidencia |
 | `falla` | Se hizo el recorrido completo hasta un `Then` y el producto mostró otra cosa |
-| `bloqueado` | No se pudo llegar al `Then`. Motivo: `driver`, `dato`, `entorno`, `acción-sin-OK` |
+| `bloqueado` | No se pudo llegar al `Then`. Motivo: `driver`, `dato`, `entorno`, `acción-sin-OK`, `bug-abierto` (un bug ya reportado impide llegar; anota su clave) |
 | `no-ejecutado` | Quedó fuera de esta corrida, o lo ejecuta una persona |
 
 Duda entre `falla` y `bloqueado` → `bloqueado`, y lo explicas.

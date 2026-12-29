@@ -56,5 +56,5 @@ Frequent questions are answered with grep over the tags, which are the source of
 | `CONFIG.md` | Current project configuration. Current state only |
 | `DECISIONS.md` | Decision log with owner. Append-only |
 | `conventions/` | House rules for codegen |
-| `integrations/` | How devices (`device.md`) and the test manager (`test-manager.md`) are used here |
+| `integrations/` | How devices (`device.md`), the test manager (`test-manager.md`) and, if needed, the tracker (`tracker.md`) are used here |
 | `<domain>/` | One folder per domain: `INDEX.md`, `CONTEXT.md`, plans, `executions/` (manual execution reports) |

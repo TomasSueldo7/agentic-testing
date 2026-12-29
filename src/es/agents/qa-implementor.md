@@ -2,6 +2,7 @@
 name: qa-implementor
 description: Traduce escenarios Gherkin aprobados a código de test, o aplica un heal de defecto-test aprobado. Usar para codegen y para heal después de qa-diagnostic. Sigue las convenciones del repo y el adapter del framework. No reescribe el plan ni los .feature. No habla con la persona.
 tools: Read, Write, Edit, Grep, Glob, Bash, mcp__playwright__*, mcp__maestro__*, mcp__appium-mcp__*, mcp__mobile-mcp__*
+disallowedTools: mcp__maestro__run_on_cloud
 skills: test-codegen
 model: inherit
 maxTurns: 50

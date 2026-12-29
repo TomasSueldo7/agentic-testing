@@ -66,3 +66,4 @@ Whatever goes here is route `manual-human`.
 6. A "need prior OK" action is done only if the dispatch brings it approved.
 7. Only one agent uses the device at a time.
 8. When you finish, restore what you changed and close what you opened.
+9. The app, the flows and the data do not leave the machine: no uploading them to the driver's cloud or to a remote device service, unless a team decision allows it.

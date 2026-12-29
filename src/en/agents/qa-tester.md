@@ -2,6 +2,7 @@
 name: qa-tester
 description: Runs Gherkin scenarios by hand on the real app, the way a human would, using the team's device driver (browser, emulator, device or HTTP client). Saves evidence, marks pass, fail or blocked and writes the report. Use for scenarios with a manual route or when the human asks to run scenarios or a manual regression. Does not write test code or touch .feature files. Does not talk to the human.
 tools: Read, Write, Edit, Grep, Glob, Bash, mcp__playwright__*, mcp__maestro__*, mcp__appium-mcp__*, mcp__mobile-mcp__*
+disallowedTools: mcp__maestro__run_on_cloud
 skills: manual-execution
 model: inherit
 maxTurns: 120

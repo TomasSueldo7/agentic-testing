@@ -4,6 +4,8 @@ Los nombres de tool cambian según el MCP, CLI o API conectados. Usa las operaci
 
 ## Tracker (Jira, GitHub, Linear, Azure DevOps)
 
+Si existe `.qa/integrations/tracker.md`, sigue su procedimiento: tools exactas, tipo de subtarea y nombres que usa el equipo.
+
 | Acción | Cuándo conviene | Notas |
 |---|---|---|
 | `comentario` | Dejar constancia en el issue sin crear estructura | La opción menos invasiva. Encabezar con un título fijo para poder actualizarlo ("QA — Análisis", "QA — Escenarios") |

@@ -43,7 +43,7 @@ Known starting points. They are examples: any other works if it covers the capab
 | Surface | Usual options | Keep in mind |
 |---|---|---|
 | Web | Playwright MCP (`npx @playwright/mcp@latest`), Chrome DevTools MCP | Playwright MCP saves the capture if it gets a `filename`. `--isolated` starts without a previous session |
-| Mobile | Maestro MCP (`maestro mcp`), Appium MCP (`npx appium-mcp@latest`), Mobile MCP (`npx @mobilenext/mobile-mcp@latest`) | The Maestro MCP capture comes back in the chat and **does not end up on disk**: use `takeScreenshot` in a flow or the system command (`adb exec-out screencap -p > file.png`, `xcrun simctl io booted screenshot file.png`) |
+| Mobile | Maestro MCP (`maestro mcp`), Appium MCP (`npx appium-mcp@latest`), Mobile MCP (`npx @mobilenext/mobile-mcp@latest`) | The Maestro MCP capture comes back in the chat and **does not end up on disk**: use `takeScreenshot` in a flow or the system command (`adb exec-out screencap -p > file.png`, `xcrun simctl io booted screenshot file.png`). If two sessions start at the same instant, one may end up without Maestro (port clash): reconnect it with `/mcp` or restart the session |
 | Desktop | Playwright MCP over CDP if the app is Electron or WebView2; a desktop control MCP | What is drawn on a canvas does not show up in the tree: note it in "What the driver cannot reach" |
 | API | The environment's HTTP client (`curl`) | No MCP needed. The evidence is request and response without tokens |
 

@@ -65,6 +65,8 @@ El plan **no contiene Gherkin embebido**: conecta issues, escenarios y archivos 
 
 Las filas nuevas van a Historias, Cobertura y Trazabilidad del encabezado. No crees tablas duplicadas abajo.
 
+Si la tabla de Trazabilidad del plan no tiene las columnas "Vía" y "Caso" (es anterior a ellas), agrégalas en la misma expansión. En las filas que ya estaban: vía según el tag (tabla "Vía" de `SKILL.md`) y caso `—`. No toques nada más de esas filas, y dilo en el handoff para que la persona las confirme.
+
 Si el plan acumula muchas secciones de expansión y pasa el presupuesto, mueve las más viejas a `.qa/<dominio>/HISTORY.md` (con el nombre del plan) y deja una línea de puntero.
 
 ## E2E de dominio — `.qa/<dominio>/<capacidad>-e2e.md`

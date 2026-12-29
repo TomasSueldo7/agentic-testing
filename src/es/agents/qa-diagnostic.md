@@ -2,7 +2,7 @@
 name: qa-diagnostic
 description: Diagnostica un test rojo o agrupa por causa las fallas de una corrida (regresión). Clasifica defecto-sistema, defecto-escenario, defecto-test, infra o indefinido, con evidencia. Usar en mantenimiento, no como fase del pipeline. Solo lectura. No habla con la persona. No hace heal.
 tools: Read, Grep, Glob, Bash, mcp__playwright__*, mcp__maestro__*, mcp__appium-mcp__*, mcp__mobile-mcp__*
-disallowedTools: Write, Edit
+disallowedTools: Write, Edit, mcp__maestro__run_on_cloud
 skills: test-diagnose
 model: inherit
 maxTurns: 40

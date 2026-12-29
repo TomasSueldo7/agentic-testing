@@ -65,6 +65,8 @@ The coordinator maintains "Route" and "Case" after GATE_PLAN: the route if the h
 
 New rows go into the header's Stories, Coverage and Traceability tables. Don't create duplicate tables below.
 
+If the plan's Traceability table lacks the "Route" and "Case" columns (it predates them), add them in the same expansion. In the rows that were already there: route according to the tag ("Route" table of `SKILL.md`) and case `—`. Touch nothing else in those rows, and say so in the handoff so the human confirms them.
+
 If the plan accumulates many expansion sections and exceeds the budget, move the oldest to `.qa/<domain>/HISTORY.md` (with the plan name) and leave a pointer line.
 
 ## Domain E2E — `.qa/<domain>/<capability>-e2e.md`

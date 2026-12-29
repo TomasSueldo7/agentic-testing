@@ -18,6 +18,8 @@ Sirve cuando hay que encarar muchas historias juntas: agruparlas en **lotes** qu
 
 ## Archivo — `.qa/<dominio>/attack-plan.md`
 
+Si CONFIG → "Layout de artefactos QA" le da otro nombre, usa ese en todo lo que esta y las demás skills digan de `attack-plan.md`.
+
 ```markdown
 # Plan de ataque — [épica / dominio]
 
