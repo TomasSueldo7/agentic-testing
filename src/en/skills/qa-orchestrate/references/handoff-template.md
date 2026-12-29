@@ -1,9 +1,9 @@
 # Handoff template
 
-File: `.qa/.tmp/<ID>/handoff-<phase>.md`. Phases: `analysis | plan | attack-plan | codegen | review | diagnose | heal | document`. Each agent has its own variant in its own file; this is the common base.
+File: `.qa/.tmp/<ID>/handoff-<phase>.md`. Phases: `analysis | plan | attack-plan | codegen | review | execution | diagnose | heal | document`. Each agent has its own variant in its own file; this is the common base.
 
 ```markdown
-# Handoff — <Explorer|Implementor|Reviewer|Diagnostic|Documenter> — <phase> — <ID>
+# Handoff — <Explorer|Implementor|Reviewer|Tester|Diagnostic|Documenter> — <phase> — <ID>
 
 **Status:** ready | changes-required | approved | approved-with-minors | blocked
 <!-- approved and approved-with-minors only in review. Phase-specific states, in addition to these: explorer `needs-decision`; implementor `approach`, `implemented`, `healed`, `red-reported`; documenter `preview`, `written`. -->

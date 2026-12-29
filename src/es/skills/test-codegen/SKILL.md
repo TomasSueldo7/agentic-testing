@@ -20,7 +20,7 @@ Antes de escribir código, inspecciona el repo y redacta:
 - Archivos a crear o editar
 - Page / screen objects y helpers a reutilizar
 - Estrategia de datos
-- IDs a implementar y los que quedan afuera (`@manual`, o `@possible-auto` sin el dato preparado)
+- IDs a implementar (vía `automatizar`) y los que quedan afuera (vía manual, `@manual`, o `@possible-auto` sin el dato preparado)
 
 Si el despacho no trae `DIRECTO: sí`, escribe esto en el handoff y detente.
 
@@ -46,12 +46,14 @@ Si CONFIG dice `gherkin-only`, detente: no hay código que generar.
 
 ## Paso 2 — Inventario
 
-Mapea cada escenario `@auto-candidate` (y `@possible-auto` autorizado):
+Mapea cada escenario del despacho con vía `automatizar` (`@auto-candidate`, y `@possible-auto` autorizado):
 
 | ID | Ruta del .feature | Ruta del test propuesta | Page / screen | Datos |
 |---|---|---|---|---|
 
 Busca primero si ya existe código para esa pantalla o endpoint (`grep` por nombres de la pantalla, del endpoint o del prefijo de ID). No crees un page object gemelo.
+
+**Selectores desde la app real.** Si `.qa/integrations/device.md` tiene un driver verificado para la superficie, abre la pantalla y lee los selectores del árbol de accesibilidad en vez de adivinarlos. Respeta sus reglas de uso. Si un informe de `.qa/<dominio>/executions/` o su handoff ya los anotó, parte de ahí. Sin driver, sácalos del código del producto o de los tests existentes, y anota en el enfoque los que no pudiste confirmar.
 
 ## Paso 3 — Implementar
 
@@ -65,10 +67,10 @@ Reglas:
 4. Nada de `sleep` / `wait(2000)` / `delay`. Espera condiciones.
 5. Nada de secretos ni datos personales reales.
 6. El ID del escenario (`AB-01`) va en el título o en un tag del test: es lo que permite encontrarlo por grep.
-7. No implementes escenarios `@manual`.
+7. No implementes escenarios `@manual` ni con vía manual.
 8. No "completes" el feature con casos extra.
 
-Si un paso Gherkin no se puede implementar con lo que hay (no existe la pantalla, no hay forma de preparar el dato), no lo reinterpretes. Pregunta.
+Si un paso Gherkin no se puede implementar con lo que hay (no existe la pantalla, no hay forma de preparar el dato), no lo reinterpretes. Pregunta. Si la razón es que no es viable automatizarlo, dilo así en el handoff (`inviable: <por qué>`): la persona puede pasarlo a vía manual.
 
 ## Paso 4 — Verificar el recorte
 

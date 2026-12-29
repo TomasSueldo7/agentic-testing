@@ -4,10 +4,11 @@ description: >
   Installs and configures the agentic testing flow in a repo, or re-syncs it
   when the project changed. Activate with "set up the project", "initialize the
   testing framework", "run the setup", "update the config", "re-sync",
-  "the project changed its structure", "let's change the decision on X", or when another
-  skill reports that `.qa/CONFIG.md` is missing. Detects the repo, interviews the team
+  "the project changed its structure", "let's change the decision on X", "connect the test manager",
+  "connect the emulator", or when another skill reports that `.qa/CONFIG.md` or a
+  `.qa/integrations/` profile is missing. Detects the repo, interviews the team
   about the decisions that belong to it (tracker, sources, layout, conventions,
-  data, external documentation), generates `.qa/` and adjusts the agents. Does not generate
+  data, devices, test manager, external documentation), generates `.qa/` and adjusts the agents. Does not generate
   tests.
 ---
 
@@ -24,6 +25,7 @@ Leaves the repo ready for the flow: `.qa/` with its index, the current configura
 | Initial setup | `.qa/CONFIG.md` does not exist | Steps 1 to 4 in full |
 | Re-sync | CONFIG exists and the repo changed (folders, frameworks, tracker) | Detects differences, proposes only the changes, asks for OK per change |
 | Decision change | The human wants to change a decision ("let's change the comments policy") | Only the affected block of Step 2 + Step 3 for that file |
+| Connect a tool | A phase needs a device driver or a test manager that is missing or `not connected`, or the human asks for it | Only `references/connect-tools.md` for that tool: profile, verification and decision |
 
 Announce the detected mode before continuing.
 
@@ -52,7 +54,8 @@ If the process is interrupted, resume with "continue the setup from step N". Wha
 
 | Asset | What for |
 |---|---|
-| `assets/qa-skeleton/` | `.qa/` templates: `INDEX.md`, `CONFIG.md`, `DECISIONS.md`, `domain/INDEX.md`, `domain/CONTEXT.md`, `conventions/`, `gitignore.snippet` |
+| `assets/qa-skeleton/` | `.qa/` templates: `INDEX.md`, `CONFIG.md`, `DECISIONS.md`, `domain/INDEX.md`, `domain/CONTEXT.md`, `conventions/`, `integrations/`, `gitignore.snippet` |
+| `references/connect-tools.md` | How to connect any device driver or test manager, by capabilities |
 | `assets/agent-tools.md` | Which MCP tools each agent needs according to the declared tracker and sources |
 | `.qa/SETUP-PROPOSAL.md` (in the repo, optional) | Pre-study left by the installer. Read in Step 1; its proposals are options, never decisions |
 
@@ -62,4 +65,5 @@ If the process is interrupted, resume with "continue the setup from step N". Wha
 - A small, accurate CONFIG is better than a complete, invented one.
 - Never overwrite an existing `.qa/` file without showing the diff and getting OK.
 - Do not copy a decision's history into CONFIG: CONFIG is current state; history goes to DECISIONS.md.
+- The setup does not depend on a brand: any tracker, test manager or driver works if it covers the capabilities the pipeline asks for.
 - The setup does not generate tests or plans.

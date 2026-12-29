@@ -5,17 +5,19 @@ Flujo de testing agéntico con **una persona en el ciclo**. La persona habla sol
 ```
 Persona  ←→  Coordinador (sesión principal, skill qa-orchestrate)
                   │
-   ┌──────────────┼──────────────┬──────────────┬──────────────┐
-   ▼              ▼              ▼              ▼              ▼
-Explorer     Implementor     Reviewer      Diagnostic     Documenter (opcional)
-navigate-reqs  test-codegen   test-review   test-diagnose  qa-document
+   ┌──────────────┼─────────────┬────────────────┬───────────────┬──────────────┐
+   ▼              ▼             ▼                ▼               ▼              ▼
+Explorer     Implementor    Reviewer         Tester         Diagnostic     Documenter (opcional)
+navigate-reqs  test-codegen  test-review  manual-execution  test-diagnose  qa-document
 test-planning
                   ▲
                   └── heal SOLO después de un diagnóstico aprobado
 ```
 
-- **Pipeline:** análisis → plan Gherkin → código → review, con un gate humano entre cada fase.
-- **Flujos alternativos** (nunca automáticos): mantenimiento (diagnóstico → heal), regresión en lote (agrupar fallas por causa), plan de ataque de una épica (solo a pedido), documentación externa (opcional).
+- **Pipeline:** análisis → plan Gherkin → código → review, con un gate humano entre cada fase. Automatizar es el camino por defecto.
+- **Ejecución manual por el agente:** lo que no se puede o no se quiere automatizar lo ejecuta `qa-tester` en la app real (navegador, emulador, dispositivo o API), con evidencia e informe.
+- **Cualquier herramienta:** el pipeline pide capacidades, no marcas. El setup conecta el driver de dispositivos y el test manager que use el equipo.
+- **Flujos alternativos** (nunca automáticos): mantenimiento (diagnóstico → heal), regresión en lote (agrupar fallas por causa), plan de ataque de una épica (solo a pedido), ejecución manual a pedido, documentación externa (opcional).
 - **Setup:** `project-setup` detecta el repo y entrevista al equipo; cada decisión queda registrada con su responsable.
 
 Esta versión une lo mejor de las dos generaciones anteriores (el catálogo de codegen y el setup del linaje de julio, y la arquitectura orquestada de septiembre) con lo aprendido en un proyecto real (Maestro + Playwright, Jira, decenas de dominios).
@@ -26,10 +28,10 @@ Esta versión une lo mejor de las dos generaciones anteriores (el catálogo de c
 es/
   claude/.claude/        → para Claude Code (copiar a la raíz del repo)
     CLAUDE.md
-    agents/   qa-explorer, qa-implementor, qa-reviewer, qa-diagnostic, qa-documenter
+    agents/   qa-explorer, qa-implementor, qa-reviewer, qa-tester, qa-diagnostic, qa-documenter
     skills/   qa-orchestrate, project-setup, navigate-reqs, test-planning,
-              test-codegen, test-review, test-diagnose, qa-document
-  cursor/.cursor/        → para Cursor (generado desde claude/ con build-cursor.sh)
+              test-codegen, test-review, manual-execution, test-diagnose, qa-document
+  cursor/.cursor/        → para Cursor (generado desde la misma fuente)
     agents/  rules/agentic-testing.mdc  skills/
   README.md  ADOPTION.md  GUIA-DE-USO.md  guia-interactiva.html
 ```
@@ -50,9 +52,10 @@ La plantilla de `.qa/` no se copia a mano: la genera `project-setup` desde `skil
 | Fase | Quién | Skill | Gate |
 |---|---|---|---|
 | 1. Análisis | Explorer | `navigate-reqs` | Aprobar el análisis o responder gaps |
-| 2. Plan Gherkin | Explorer | `test-planning` | Aprobar escenarios y tags de automatización |
+| 2. Plan Gherkin | Explorer | `test-planning` | Aprobar escenarios, tags de automatización y la vía de cada uno |
 | 3. Código | Implementor | `test-codegen` | Aprobar el enfoque y después el diff |
 | 4. Review | Reviewer | `test-review` | Aceptar findings o pedir correcciones |
+| 5. Ejecución manual (solo los escenarios con vía manual) | Tester | `manual-execution` | Aprobar resultados mirando la evidencia |
 
 | Flujo alternativo | Quién | Skill | Gate |
 |---|---|---|---|
@@ -74,6 +77,7 @@ El objetivo es que cada agente cargue **solo** los archivos que su tarea necesit
   CONFIG.md              configuración vigente (solo estado actual)
   DECISIONS.md           log de decisiones con responsable (solo crece)
   conventions/           reglas de la casa para codegen
+  integrations/          cómo se usan acá los dispositivos y el test manager
   <dominio>/
     INDEX.md             capacidades (planes), prefijos de ID y próximo número, docs de referencia
     CONTEXT.md           contexto de negocio vigente (lo cargan análisis y plan, nadie más)
@@ -81,6 +85,7 @@ El objetivo es que cada agente cargue **solo** los archivos que su tarea necesit
     <capacidad>.md       plan: trazabilidad ID → issue → .feature
     <capacidad>-e2e.md   E2E de dominio
     attack-plan.md       solo si se pidió
+    executions/          informes de ejecución manual, uno por corrida
   .tmp/<ID>/             análisis, gaps, handoffs, exports (gitignored)
 ```
 
@@ -99,7 +104,7 @@ El objetivo es que cada agente cargue **solo** los archivos que su tarea necesit
 
 ### 4. Documentar afuera es opcional y lo decide el equipo
 
-Cada equipo tiene su forma de documentar (comentarios, subtareas con su propio nombre, issues de validación separados, Xray, Zephyr, TestRail, wiki) y la va a ir ajustando. Por eso no hay subtareas hardcodeadas: el equipo declara en CONFIG qué documenta, dónde y cuándo se ofrece, y el agente opcional `qa-documenter` lo ejecuta en dos tiempos (preview + OK).
+Cada equipo tiene su forma de documentar (comentarios, subtareas con su propio nombre, issues de validación separados, un test manager, wiki) y la va a ir ajustando. Por eso no hay subtareas hardcodeadas: el equipo declara en CONFIG qué documenta, dónde y cuándo se ofrece, y el agente opcional `qa-documenter` lo ejecuta en dos tiempos (preview + OK).
 
 ### 5. Codegen en tres capas
 
@@ -125,6 +130,18 @@ Naming, carpetas, selectores, política de datos, comentarios, ambientes, qué s
 
 El pipeline trabaja issue por issue. Agrupar una épica entera en lotes es útil, pero solo cuando la persona lo pide.
 
+### 9. El tag dice si se puede automatizar; la vía, qué se va a hacer
+
+`@auto-candidate` / `@possible-auto` / `@manual` describen al escenario. La **vía** (`automatizar`, `manual-agente`, `manual-persona`) es una decisión del equipo que se toma en GATE_PLAN y vive en el plan. Están separadas para que ejecutar algo a mano hoy no borre que mañana se puede automatizar.
+
+### 10. Sin evidencia no hay `pasa`
+
+`qa-tester` maneja la app como una persona y guarda una captura de cada `Then`. Una falla se repite desde un estado limpio antes de informarla. La persona aprueba los resultados mirando la evidencia, y solo un informe aprobado se publica.
+
+### 11. Las herramientas se conectan por capacidades
+
+Ninguna skill sabe cómo funciona un test manager o un driver en particular. `.qa/integrations/` guarda, para cada capacidad (crear un caso, reportar un resultado, capturar a un archivo), la tool, el comando, el endpoint o el archivo que usa este equipo. Lo que la herramienta no ofrece tiene una alternativa definida, y siempre queda el informe en el repo.
+
 ## Cómo arrancar
 
 En un repo con el paquete copiado:
@@ -135,7 +152,9 @@ Analiza PROJ-123 y sigue el flujo de testing agéntico.   → qa-orchestrate
 Se rompió AB-04. Diagnostica; no hagas heal sin que yo elija la clase.
 Agrupa por causa las fallas de esta corrida: <ruta al reporte>.
 Arma un plan de ataque de la épica PROJ-10.
-Documenta los escenarios de PROJ-123 en Xray.
+Ejecuta AB-01 a mano en el emulador.                     → qa-tester
+Corre la regresión manual de checkout y reporta la ejecución.
+Conecta el test manager.                                 → project-setup
 ```
 
 Ver `ADOPTION.md` para la instalación paso a paso y [`GUIA-DE-USO.md`](GUIA-DE-USO.md) para el uso diario: diagramas del flujo, qué verifica cada paso, reglas del revisor, clases de defecto y qué hacer si algo sale mal. Para recorrerlo de forma visual, abre [`guia-interactiva.html`](guia-interactiva.html) en el navegador: mapa clickeable del pipeline, un issue paso a paso y el árbol para clasificar un rojo.

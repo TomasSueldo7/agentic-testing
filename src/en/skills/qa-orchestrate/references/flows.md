@@ -130,3 +130,27 @@ Shall I write it? (yes / no / change X)
 ```
 
 Never write with a payload different from the approved one. If the human asks for changes, go back to preview.
+
+---
+
+## 5. Manual execution on request
+
+The same EXECUTE phase of the pipeline, without going through analysis or plan. Useful for a manual regression, to verify a fix or to try a single scenario.
+
+```
+"run the manual regression of checkout" · "run AB-01 on the emulator"
+  → resolve the IDs          (coordinator, by grep)
+  → EXECUTE                  (qa-tester, TASK: execute)
+  → GATE_EXECUTION
+  → DOCUMENT                 (optional: report the execution)
+```
+
+How to resolve the IDs:
+
+- **Manual regression of a plan:** the plan rows with route `manual-agent` and `manual-human`.
+- **Single IDs:** the ones the human named, even if they are automated. It is an extra execution: it does not change the route.
+- **"Verify bug X":** the scenarios that cite that bug in the report or in the tracker.
+
+Before dispatching, show in one line how many scenarios there are, in which environment and on which device. If there are more than 15, propose splitting them into rounds: each round is a report.
+
+Only approved scenarios are run. If the human describes something that is not in any `.feature`, offer to add it to the plan first.

@@ -53,6 +53,8 @@ Read 1–2 representative files of each type to infer, without asking: suffixes,
 
 - Hints in the repo: templates in `.github/`, mentions of Jira/Linear/Azure in the README, ticket prefixes in commits (`git log --oneline -50`).
 - Tools connected in this session: list the available MCP servers and their tools (tracker, wiki, design, test manager). Write down the exact names: Step 3 uses them for the agents.
+- **Device drivers:** connected MCP servers that drive a browser, an emulator or a device; the repo's `.mcp.json` / `.cursor/mcp.json`; installed CLIs (`maestro`, `appium`, `adb`, `xcrun`). List the connected devices (`adb devices`, `xcrun simctl list devices booted`) without picking any.
+- **Test manager:** MCP server, CLI, variables in `.env.example`, reporters in the runner's config, case keys in the `.feature` files or in the code.
 
 ## 1f — State of `.qa/`
 
@@ -80,6 +82,8 @@ Runner: npm run mobile:test (filters by tag), npm run api:test:<env>
 Environments: local, test (TEST_ENV)
 Tracker: Jira (probable prefix PROJ, from commits) — Atlassian MCP connected
 Connected sources: Confluence (yes), Figma (no)
+Devices: Playwright MCP connected; maestro installed without MCP; 1 active emulator
+Test manager: case keys in the tags (@TC-120); no MCP or CLI
 .qa/: does not exist | exists with old layout | exists
 
 Inferred from files:

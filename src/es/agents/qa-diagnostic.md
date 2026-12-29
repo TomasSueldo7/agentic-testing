@@ -1,7 +1,7 @@
 ---
 name: qa-diagnostic
 description: Diagnostica un test rojo o agrupa por causa las fallas de una corrida (regresión). Clasifica defecto-sistema, defecto-escenario, defecto-test, infra o indefinido, con evidencia. Usar en mantenimiento, no como fase del pipeline. Solo lectura. No habla con la persona. No hace heal.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, mcp__playwright__*, mcp__maestro__*, mcp__appium-mcp__*, mcp__mobile-mcp__*
 disallowedTools: Write, Edit
 skills: test-diagnose
 model: inherit
@@ -24,7 +24,8 @@ Entras cuando ya hay una falla observada (CI, corrida local, regresión, un test
 1. Lee `.qa/CONFIG.md` y las `.qa/conventions/` que apliquen.
 2. Encuentra por grep el `.feature` y el test de cada ID. No recorras `.qa/`.
 3. Reproduce con el comando más chico posible. Si no se puede correr, la clase es `infra`. Si pasa ahora, el resultado es `no-reproducido` (no es una clase).
-4. Separa síntoma (qué falló) de causa (por qué).
+4. Si dudas entre sistema y test y `.qa/integrations/device.md` tiene un driver verificado, recorre el escenario a mano hasta el `Then`. Respeta sus reglas de uso.
+5. Separa síntoma (qué falló) de causa (por qué).
 
 ## Clases — una por ID (o por grupo)
 
@@ -63,7 +64,7 @@ Modo `diagnose`:
 
 ## Síntoma
 ## Causa probable
-## Evidencia (feature / test / producto)
+## Evidencia (feature / test / producto; a mano: funciona | falla | no se probó)
 ## Parche de test propuesto (solo si defecto-test)
 - archivos:
 - cambio:

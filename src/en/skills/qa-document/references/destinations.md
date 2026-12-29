@@ -19,15 +19,26 @@ Per-tracker details:
 - **Linear:** comment or sub-issue.
 - **Azure DevOps:** comment or child work item.
 
-## Test manager (Xray, Zephyr, TestRail)
+## Test manager (any)
+
+The how is in `.qa/integrations/test-manager.md`: tool, command, endpoint or file format per capability, fields and statuses. Here, the what. If a capability is listed as `not available`, use its alternative and say so in the preview.
 
 | Action | Content |
 |---|---|
 | `test case` | One case per scenario (not per Example). Stable key: the scenario ID (`AB-01`). Link to the issue or requirement via the traceability tag (`@<issue-ID>` or the form in CONFIG → Gherkin tags). Steps = Given/When/Then from the `.feature` |
-| `test execution` | Result of a run: one record per case with status and evidence (error excerpt, link to the report) |
+| `test execution` | One execution per run, with environment, version, device and who did it. Inside, one result per case: status according to the "Statuses" table, evidence, and for failures expected, observed and bug if any |
 
-- **Xray:** usually imports `.feature` files directly (that's why issue tags go first). If there's an API or CLI, import; if not, generate the `.feature` or the zip for manual upload.
-- **Zephyr / TestRail:** if there's no integration, export a CSV with columns ID, title, precondition, steps, expected result, issue.
+Order for reporting an execution:
+
+1. Resolve the case of each ID: the plan's "Case" column → search by scenario ID → does not exist.
+2. If cases are missing, the preview includes creating them as separate payloads. The human can approve the execution without them: those IDs stay only in the report.
+3. Open the new execution, or use the one the team indicated (cycle, run, plan, version).
+4. Report one result per case and attach the evidence.
+
+- **The first publication in a newly connected tool is a single case.** It is the first one if no plan has a value in the "Case" column. The preview carries everything, but asks for OK only for payload 1: it is written, the human looks at how it turned out in the tool, and only then is the rest offered. If the human would rather publish everything at once, that is their call.
+- **Many cases:** the preview shows the full table of IDs and statuses, and one complete payload as an example.
+- **If something fails halfway:** stop and return what was written and what was not. Don't retry blindly: it can duplicate.
+- **No write access or `import` level:** generate the file with the profile's columns. Without a profile, a CSV with ID, title, precondition, steps, expected result, issue and, if it is an execution, result, environment, version, date and evidence. Many tools also import `.feature` or JUnit XML: use it if the profile says so.
 - When uploading scenarios, warn that those IDs become "uploaded" (not reused).
 
 ## Wiki (Confluence, Notion)

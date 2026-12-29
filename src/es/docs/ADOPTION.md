@@ -19,11 +19,30 @@ Configura el proyecto para testing agéntico.
 `project-setup` hace cuatro pasos:
 
 1. **Detectar** — frameworks, carpetas, runner, ambientes, tracker, MCPs conectados, si ya hay un `.qa/` viejo.
-2. **Decidir** — entrevista por bloques: identidad, tracker y fuentes (incluido diseño), layout de tests, dominios iniciales, convenciones de la casa, ambientes, IDs, documentación externa. Cada respuesta queda en `DECISIONS.md` con tu nombre.
+2. **Decidir** — entrevista por bloques: identidad, tracker y fuentes (incluido diseño), layout de tests, dominios iniciales, convenciones de la casa, ambientes y dispositivos, IDs, documentación externa y test manager. Cada respuesta queda en `DECISIONS.md` con tu nombre.
 3. **Generar** — `.qa/` (índices, CONFIG, DECISIONS, convenciones), `.gitignore`, tools de MCP de cada agente (Claude Code), reglas del repo.
 4. **Validar** — consistencia y resumen.
 
 Lo que no sepas todavía, respóndelo con "después": queda en `TODO` y se pregunta cuando haga falta. Una CONFIG chica y cierta es mejor que una completa e inventada.
+
+### Dispositivos: para que el agente pueda usar la app
+
+El agente ejecuta a mano lo que no se automatiza, y toma selectores de la app real, solo si hay un driver conectado. El setup lo detecta o te propone uno:
+
+| Superficie | Opciones habituales |
+|---|---|
+| Web | Playwright MCP · Chrome DevTools MCP |
+| Mobile | Maestro MCP · Appium MCP · Mobile MCP |
+| Escritorio | Playwright MCP por CDP (Electron) · un MCP de control de escritorio |
+| API | Ninguna: usa el cliente HTTP del entorno |
+
+Sirve cualquier otro que cubra las capacidades de `.qa/integrations/device.md`. El setup no lo da por conectado hasta abrir la app, leer un texto y guardar una captura.
+
+Si no conectas ninguno, el pipeline funciona igual: los escenarios manuales salen como checklist para una persona.
+
+### Test manager: cualquiera, ahora o después
+
+El setup pregunta cuál usa el equipo y arma `.qa/integrations/test-manager.md` con lo que la herramienta permita: MCP, CLI, API o importar un archivo. Se puede dejar para después y pedirlo cuando haga falta: "Conecta el test manager." Sin test manager, cada ejecución queda como informe en `.qa/<dominio>/executions/`.
 
 ## 3. Primera corrida
 
@@ -42,6 +61,11 @@ Espera el handoff del análisis, corrige, y recién después el plan.
 | Resuelve mal el ID o el proyecto | CONFIG → Identidad / Tracker |
 | Busca docs por el issue en vez de la épica | CONFIG → Fuentes + `navigate-reqs/references/sources.md` |
 | No puede leer el tracker desde el explorer | `tools:` de `qa-explorer` (re-sync del setup) |
+| Un subagente dice que no puede abrir la app | `tools:` del agente: tiene que incluir `mcp__<server>__*` del driver (re-sync del setup) |
+| El agente no usa el navegador o el emulador | `.qa/integrations/device.md`: la superficie está `sin conectar` o en `TODO` |
+| Las capturas no quedan guardadas | `device.md` → "Capturar la pantalla a un archivo" |
+| Marca `pasa` sin evidencia | Rechaza el handoff |
+| Se duplican casos en el test manager | Columna "Caso" del plan y "Buscar un caso" en `test-manager.md` |
 | Parte mal FE/BE | CONFIG → "Issues partidos por capa" |
 | Crea un plan nuevo cuando debía expandir | Tú en el gate; después, el índice del dominio |
 | Mete Look & Feel en Gherkin | Rechaza en el gate. No toques la skill |
@@ -74,6 +98,8 @@ Si el repo ya usa la versión anterior (`.qa/domains/<d>.md`, `.qa/PLANS-INDEX.m
 
 - Los subagentes solo precargan las skills de su frontmatter (`skills:`).
 - Un subagente con `tools:` solo ve esas tools: las de MCP se agregan por nombre en el setup. El explorer recibe solo lectura; el documenter, solo los destinos activos.
+- Los drivers de dispositivos se agregan como server completo (`mcp__playwright__*`). Cada acción pide permiso: el setup ofrece permitir las de lectura e interacción.
+- Un server MCP recién agregado al proyecto aparece al reiniciar la sesión y aprobarlo.
 - Los subagentes no pueden preguntarle a la persona: las preguntas vuelven en el handoff.
 - `qa-reviewer` y `qa-diagnostic` no tienen escritura: el coordinador guarda sus handoffs.
 - No uses los agentes genéricos (Explore, Plan) para este flujo: no precargan estas skills.
@@ -86,8 +112,8 @@ Si el repo ya usa la versión anterior (`.qa/domains/<d>.md`, `.qa/PLANS-INDEX.m
 
 ## 8. Mantener el paquete
 
-La fuente de verdad es `claude/.claude/`. La variante Cursor se regenera con:
+La fuente de verdad es `src/<idioma>/` del repo del paquete. Las dos variantes se regeneran con:
 
 ```
-bash build-cursor.sh es
+node scripts/build.mjs
 ```

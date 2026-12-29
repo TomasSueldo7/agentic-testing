@@ -35,14 +35,16 @@ The plan **contains no embedded Gherkin**: it connects issues, scenarios and `.f
 
 ## Traceability
 
-| ID | Issue(s) | Feature | Scenario | Automation | .feature file |
-|---|---|---|---|---|---|
-| [AB-01] | [ID] | [Feature] | [Scenario] | `@auto-candidate` / `@possible-auto` / `@manual` | [path] |
+| ID | Issue(s) | Feature | Scenario | Automation | Route | Case | .feature file |
+|---|---|---|---|---|---|---|---|
+| [AB-01] | [ID] | [Feature] | [Scenario] | `@auto-candidate` / `@possible-auto` / `@manual` | `automate` / `manual-agent` / `manual-human` | [key in the test manager or —] | [path] |
 
 ## Notes for the implementer
 
 [Fixtures or helpers to reuse, mocks, order, environment, and which data or mock would turn each `@possible-auto` into `@auto-candidate`]
 ~~~
+
+The coordinator maintains "Route" and "Case" after GATE_PLAN: the route if the human changes it, the case when it is published in a test manager.
 
 ## Expansion (appended at the end of the plan)
 

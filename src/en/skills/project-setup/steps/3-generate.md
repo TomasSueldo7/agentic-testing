@@ -12,6 +12,8 @@ Copy `assets/qa-skeleton/` to `.qa/`:
 | `CONFIG.md` | `.qa/CONFIG.md` | Fill in with the decisions. What was not decided stays `TODO`. In the "Decision" column, the corresponding `D-NNN` |
 | `DECISIONS.md` | `.qa/DECISIONS.md` | One entry per Step 2 decision, from `D-001`, `Origin: setup` |
 | `conventions/*` | `.qa/conventions/` | Fill in what the team defined; the rest stays `TODO` |
+| `integrations/device.md` | `.qa/integrations/device.md` | Only if Block 6 declared at least one surface. Keep only the ones in use. Fill it in with `references/connect-tools.md` |
+| `integrations/test-manager.md` | `.qa/integrations/test-manager.md` | Only if Block 8 declared a test manager. If it was left for later, do not create it |
 | `domain/INDEX.md`, `domain/CONTEXT.md` | `.qa/<domain>/` | Only for the Block 4 domains. If there were none, do not create folders: `navigate-reqs` creates them |
 | `gitignore.snippet` | `.gitignore` | Add the line if missing |
 
@@ -23,19 +25,26 @@ If `.qa/SETUP-PROPOSAL.md` exists, move it to `.qa/.tmp/setup/SETUP-PROPOSAL.md`
 
 Copy (or verify the presence of) the package's agents and skills in `<ai-dir>`:
 
-- Agents: `qa-explorer`, `qa-implementor`, `qa-reviewer`, `qa-diagnostic`, `qa-documenter`.
-- Skills: `qa-orchestrate`, `navigate-reqs`, `test-planning`, `test-codegen`, `test-review`, `test-diagnose`, `qa-document`, `project-setup`.
+- Agents: `qa-explorer`, `qa-implementor`, `qa-reviewer`, `qa-tester`, `qa-diagnostic`, `qa-documenter`.
+- Skills: `qa-orchestrate`, `navigate-reqs`, `test-planning`, `test-codegen`, `test-review`, `manual-execution`, `test-diagnose`, `qa-document`, `project-setup`.
 
 ### MCP tools per agent (Claude Code only)
 
 In Claude Code, a subagent with `tools:` in the frontmatter only sees those tools. Use `assets/agent-tools.md` and the exact names you listed in Step 1e:
 
 - `qa-explorer`: add the **read** tools of the tracker and of the declared sources (wiki, design if active).
-- `qa-documenter`: add the **read and write** tools of the "External documentation" destinations.
+- `qa-documenter`: add the **read and write** tools of the "External documentation" destinations and of the test manager. If the access is through a CLI or API, add `Bash`.
+- `qa-tester`, `qa-explorer`, `qa-implementor` and `qa-diagnostic`: add `mcp__<server>__*` for each driver in `device.md`. They come with the usual names; replace them with the real ones and remove the ones not in use.
 - `qa-diagnostic`: if Block 2 decided it can read the tracker, add the tracker **read** tools; otherwise, none.
 - No other agent gets external write tools.
 
 Show the resulting `tools:` line of each agent before writing it.
+
+### Project MCP servers
+
+For each driver or test manager that uses an MCP and is not registered, add it to the project following `references/connect-tools.md` (`.mcp.json` in Claude Code, `.cursor/mcp.json` in Cursor), showing the diff. Do not register servers for surfaces the team does not use: each one takes up context in every session.
+
+In Claude Code, each driver action asks for permission. Offer to add to `.claude/settings.json` → `permissions.allow` only the driver's read and interaction tools; leave out the ones that run arbitrary code (e.g. `browser_run_code_unsafe`, `browser_evaluate`). It is the human's decision.
 
 In Cursor there is no per-agent tool list: subagents inherit the environment's tools. Restrictions live in each agent's instructions (and `readonly: true` on reviewer and diagnostic).
 
@@ -65,9 +74,12 @@ Generated:
   .qa/INDEX.md, CONFIG.md (N TODO), DECISIONS.md (D-001…D-0NN)
   .qa/conventions/ (mandatory: …)
   .qa/<domain>/ × N
+  .qa/integrations/ device.md (surfaces: …) · test-manager.md (level: …) | not connected
   .gitignore: .qa/.tmp/ added | already present
 Agents adjusted:
   qa-explorer — read tools: …
   qa-documenter — destinations: … | no active destinations
+  qa-tester, qa-explorer, qa-implementor, qa-diagnostic — drivers: …
+MCP servers registered in the project: … (restart the session to use them)
 Repo rules: CLAUDE.md (section added) | .cursor/rules/agentic-testing.mdc
 ```

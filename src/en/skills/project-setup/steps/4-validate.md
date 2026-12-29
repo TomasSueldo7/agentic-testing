@@ -13,6 +13,10 @@
 | `qa-explorer` has read tools for the tracker and the active sources (Claude Code) | Go back to 3b |
 | `qa-documenter` has tools only for active destinations (Claude Code) | Go back to 3b |
 | `qa-diagnostic` has tracker read tools only if CONFIG → Tracker allows it (Claude Code) | Go back to 3b |
+| Each `device.md` surface with a driver is `verified`: the app was opened, a text was read and the capture ended up in a non-empty file | Go back to `connect-tools.md`. If it can't be done now, `not connected` and warn that those scenarios will be for a human |
+| `device.md` has allowed environments and accounts by reference, without secret values | Complete or ask |
+| `qa-tester` and the agents that look at the app have the `device.md` servers in `tools:` (Claude Code) | Go back to 3b |
+| `test-manager.md`, if it exists: level set, statuses mapped and one trial read done (or, with level `import`, columns taken from a real file) | Go back to `connect-tools.md` or leave it `not connected` |
 | `.qa/.tmp/` is in `.gitignore` | Add it |
 | `.qa/SETUP-PROPOSAL.md` is no longer at the root of `.qa/` | Move it to `.qa/.tmp/setup/` |
 | If Tracker → Traceability target is not `issue`, the "Gherkin tags" traceability row uses that target | Align them |
@@ -25,6 +29,10 @@ Setup complete.
 
 How to start:
   "Analyze <ID or text> and follow the agentic testing flow."
+
+Manual execution: <surface → driver> | not connected
+  "Run <ID> by hand." · "Run the manual regression of <plan>."
+Test manager: <tool, level> | not connected ("Connect the test manager.")
 
 Remaining TODO (will be asked when needed):
   - …

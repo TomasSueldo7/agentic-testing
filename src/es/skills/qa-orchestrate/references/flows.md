@@ -130,3 +130,27 @@ Asignado a: <persona de la sesión, si aplica>
 ```
 
 Nunca escribas con un payload distinto del aprobado. Si la persona pide cambios, vuelve a preview.
+
+---
+
+## 5. Ejecución manual a pedido
+
+La misma fase EXECUTE del pipeline, sin pasar por análisis ni plan. Sirve para una regresión manual, para verificar un fix o para probar un escenario suelto.
+
+```
+"corre la regresión manual de checkout" · "ejecuta AB-01 en el emulador"
+  → resolver los IDs         (coordinador, por grep)
+  → EXECUTE                  (qa-tester, TAREA: execute)
+  → GATE_EXECUTION
+  → DOCUMENT                 (opcional: reportar la ejecución)
+```
+
+Cómo resolver los IDs:
+
+- **Regresión manual de un plan:** las filas del plan con vía `manual-agente` y `manual-persona`.
+- **IDs sueltos:** los que dijo la persona, aunque estén automatizados. Es una ejecución extra: no cambia la vía.
+- **"Verifica el bug X":** los escenarios que citan ese bug en el informe o en el tracker.
+
+Antes de despachar, muestra en una línea cuántos escenarios son, en qué ambiente y en qué dispositivo. Si son más de 15, propone partirlos en tandas: cada tanda es un informe.
+
+Solo se ejecutan escenarios aprobados. Si la persona describe algo que no está en ningún `.feature`, ofrece agregarlo al plan primero.

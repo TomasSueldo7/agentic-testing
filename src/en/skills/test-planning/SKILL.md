@@ -164,6 +164,22 @@ The scheme comes from CONFIG → "Gherkin tags". The default below applies to ev
 | Look & Feel | **don't generate** |
 | No framework resolved for its scope | `@manual` |
 
+### Route
+
+Besides the tag, propose how each scenario is covered. The tag says whether it **can be** automated; the route, what will be done. The human confirms it at GATE_PLAN.
+
+| Condition | Route |
+|---|---|
+| `@auto-candidate` | `automate` |
+| `@possible-auto` | `automate`, with the missing data or mock in "Notes for the implementer" |
+| `@manual` and the surface has a verified driver in `.qa/integrations/device.md` that reaches it | `manual-agent` |
+| `@manual` without a driver, or listed in "What the driver cannot reach" | `manual-human` |
+| CONFIG → "Default route for what can be automated" is another one, or the human already said so | whichever it says |
+
+The route goes in the plan's "Route" column, never as a tag. Don't change a tag because the route changed: an `@auto-candidate` that is run by hand today is still automatable.
+
+A scenario with a manual route is written with the same care: `Then` steps observable on the screen and concrete data, because someone will follow it to the letter.
+
 ### E2E within the same plan
 
 If flows from several already-covered issues chain together within the plan, write an explicit E2E with `@e2e @cross-issue`, one `@<ID>` per issue and a short comment with the reason for the relationship. If it depends on issues that aren't analyzed or resolved, it doesn't go here: Step 10.
@@ -187,6 +203,7 @@ How to choose the file:
 2. If the scenario **shares an issue** with those in a file (same story, or one that extends it) → add it there.
 3. If not → new file with its own story name. Don't add it to another story's file "because it's the same plan".
 4. An issue can have an automatable `.feature` and a manual one (same story name in both trees).
+5. If the framework **executes** the `.feature` files (Cucumber, Behave, pytest-bdd), a scenario with a manual route goes to the manual root even if its tag is `@auto-candidate`: in the automatable root the runner would report it as failed. It is moved when it gets automated.
 
 Format: pure Gherkin, no markdown or fences. A scenario lives in a single file.
 

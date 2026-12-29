@@ -4,10 +4,11 @@ description: >
   Instala y configura el flujo de testing agéntico en un repo, o lo re-sincroniza
   cuando el proyecto cambió. Activar con "configura el proyecto", "inicializa el
   framework de testing", "corre el setup", "actualiza la config", "re-sync",
-  "el proyecto cambió de estructura", "cambiemos la decisión de X", o cuando otra
-  skill avisa que falta `.qa/CONFIG.md`. Detecta el repo, entrevista al equipo
+  "el proyecto cambió de estructura", "cambiemos la decisión de X", "conecta el test manager", "conecta el emulador",
+  o cuando otra skill avisa que falta `.qa/CONFIG.md` o un perfil de
+  `.qa/integrations/`. Detecta el repo, entrevista al equipo
   sobre las decisiones que son suyas (tracker, fuentes, layout, convenciones,
-  datos, documentación externa), genera `.qa/` y ajusta los agentes. No genera
+  datos, dispositivos, test manager, documentación externa), genera `.qa/` y ajusta los agentes. No genera
   tests.
 ---
 
@@ -24,6 +25,7 @@ Deja el repo listo para el flujo: `.qa/` con su índice, la configuración vigen
 | Setup inicial | No existe `.qa/CONFIG.md` | Pasos 1 a 4 completos |
 | Re-sync | Existe CONFIG y cambió el repo (carpetas, frameworks, tracker) | Detecta diferencias, propone solo los cambios, pide OK por cambio |
 | Cambio de decisión | La persona quiere cambiar una decisión ("cambiemos la política de comentarios") | Solo el bloque afectado del Paso 2 + Paso 3 para ese archivo |
+| Conectar una herramienta | Una fase necesita un driver de dispositivos o un test manager que falta o está `sin conectar`, o la persona lo pide | Solo `references/connect-tools.md` para esa herramienta: perfil, verificación y decisión |
 
 Avisa el modo detectado antes de seguir.
 
@@ -52,7 +54,8 @@ Si el proceso se corta, retoma con "continúa el setup desde el paso N". Lo deci
 
 | Asset | Para qué |
 |---|---|
-| `assets/qa-skeleton/` | Plantillas de `.qa/`: `INDEX.md`, `CONFIG.md`, `DECISIONS.md`, `domain/INDEX.md`, `domain/CONTEXT.md`, `conventions/`, `gitignore.snippet` |
+| `assets/qa-skeleton/` | Plantillas de `.qa/`: `INDEX.md`, `CONFIG.md`, `DECISIONS.md`, `domain/INDEX.md`, `domain/CONTEXT.md`, `conventions/`, `integrations/`, `gitignore.snippet` |
+| `references/connect-tools.md` | Cómo conectar cualquier driver de dispositivos o test manager, por capacidades |
 | `assets/agent-tools.md` | Qué tools de MCP necesita cada agente según el tracker y las fuentes declaradas |
 | `.qa/SETUP-PROPOSAL.md` (en el repo, opcional) | Pre-estudio que dejó el instalador. Se lee en el Paso 1; sus propuestas son opciones, nunca decisiones |
 
@@ -62,4 +65,5 @@ Si el proceso se corta, retoma con "continúa el setup desde el paso N". Lo deci
 - Una CONFIG chica y cierta es mejor que una completa e inventada.
 - Nunca sobrescribas un archivo existente de `.qa/` sin mostrar el diff y recibir OK.
 - No copies a CONFIG la historia de una decisión: CONFIG es estado vigente; la historia va a DECISIONS.md.
+- El setup no depende de una marca: cualquier tracker, test manager o driver sirve si cubre las capacidades que el pipeline pide.
 - El setup no genera tests ni planes.

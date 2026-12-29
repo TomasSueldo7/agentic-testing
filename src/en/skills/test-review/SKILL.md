@@ -23,7 +23,7 @@ If the plan is missing, stop. Don't review "by ear". If the analysis of an alrea
 
 ## Step 2 — Coverage scenario by scenario
 
-For each `@auto-candidate` ID (or authorized `@possible-auto`):
+For each ID with route `automate` (`@auto-candidate`, or authorized `@possible-auto`):
 
 1. Is there a test with that ID?
 2. Is the Given materialized (fixture, seed, API setup) rather than "assumed"?
@@ -33,7 +33,7 @@ For each `@auto-candidate` ID (or authorized `@possible-auto`):
 
 Mark `covers` / `partial` / `not-covered`.
 
-`@manual` is not penalized for having no code. It's penalized if someone implemented it badly, or if an `@auto-candidate` was left unimplemented without a note.
+`@manual` and scenarios with a manual route are not penalized for having no code: EXECUTE covers them. It's penalized if someone implemented it badly, or if an `@auto-candidate` was left unimplemented without a note.
 
 ## Step 3 — Fidelity to the story
 

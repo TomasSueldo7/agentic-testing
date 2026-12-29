@@ -53,6 +53,8 @@ Lee 1–2 archivos representativos de cada tipo para inferir, sin preguntar: suf
 
 - Pistas en el repo: plantillas en `.github/`, menciones a Jira/Linear/Azure en README, prefijos de ticket en los commits (`git log --oneline -50`).
 - Herramientas conectadas en esta sesión: lista los servers MCP disponibles y sus tools (tracker, wiki, diseño, test manager). Anota los nombres exactos: el Paso 3 los usa para los agentes.
+- **Drivers de dispositivos:** servers MCP conectados que manejen un navegador, un emulador o un dispositivo; `.mcp.json` / `.cursor/mcp.json` del repo; CLIs instaladas (`maestro`, `appium`, `adb`, `xcrun`). Lista los dispositivos conectados (`adb devices`, `xcrun simctl list devices booted`) sin elegir ninguno.
+- **Test manager:** server MCP, CLI, variables en `.env.example`, reporters en la config del runner, claves de casos en los `.feature` o en el código.
 
 ## 1f — Estado de `.qa/`
 
@@ -80,6 +82,8 @@ Runner: npm run mobile:test (filtra por tag), npm run api:test:<env>
 Ambientes: local, test (TEST_ENV)
 Tracker: Jira (prefijo probable PROJ, por commits) — MCP Atlassian conectado
 Fuentes conectadas: Confluence (sí), Figma (no)
+Dispositivos: Playwright MCP conectado; maestro instalado sin MCP; 1 emulador activo
+Test manager: claves de casos en los tags (@TC-120); sin MCP ni CLI
 .qa/: no existe | existe con layout viejo | existe
 
 Inferido de archivos:

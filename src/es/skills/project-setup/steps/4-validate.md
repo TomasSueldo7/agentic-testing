@@ -13,6 +13,10 @@
 | `qa-explorer` tiene tools de lectura para el tracker y las fuentes activas (Claude Code) | Volver a 3b |
 | `qa-documenter` tiene tools solo para destinos activos (Claude Code) | Volver a 3b |
 | `qa-diagnostic` tiene tools de lectura del tracker solo si CONFIG → Tracker lo permite (Claude Code) | Volver a 3b |
+| Cada superficie de `device.md` con driver está `verificado`: se abrió la app, se leyó un texto y la captura quedó en un archivo no vacío | Volver a `connect-tools.md`. Si no se puede ahora, `sin conectar` y avisar que esos escenarios serán para una persona |
+| `device.md` tiene ambientes permitidos y cuentas por referencia, sin valores secretos | Completar o preguntar |
+| `qa-tester` y los agentes que miran la app tienen los servers de `device.md` en `tools:` (Claude Code) | Volver a 3b |
+| `test-manager.md`, si existe: nivel definido, estados mapeados y una lectura de prueba hecha (o, con nivel `importación`, columnas tomadas de un archivo real) | Volver a `connect-tools.md` o dejarlo `sin conectar` |
 | `.qa/.tmp/` está en `.gitignore` | Agregarlo |
 | `.qa/SETUP-PROPOSAL.md` ya no está en la raíz de `.qa/` | Moverlo a `.qa/.tmp/setup/` |
 | Si Tracker → Destino de trazabilidad no es `issue`, la fila de trazabilidad de "Tags Gherkin" usa ese destino | Alinearlas |
@@ -25,6 +29,10 @@ Setup completo.
 
 Cómo arrancar:
   "Analiza <ID o texto> y sigue el flujo de testing agéntico."
+
+Ejecución manual: <superficie → driver> | sin conectar
+  "Ejecuta <ID> a mano." · "Corre la regresión manual de <plan>."
+Test manager: <herramienta, nivel> | sin conectar ("Conecta el test manager.")
 
 Quedan en TODO (se van a preguntar cuando hagan falta):
   - …

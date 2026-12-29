@@ -92,6 +92,18 @@ Empty if the team does not split a feature into several tickets by layer.
 | Run the slice in codegen | yes | |
 | Run the slice in review | yes | |
 
+## Manual execution and devices
+
+Whatever is not automated is run by `qa-tester` on the real app, or by a human with a checklist. Tool, environments, accounts and rules: `.qa/integrations/device.md`.
+
+| Field | Value | Decision |
+|---|---|---|
+| Can the agent run scenarios on the app? | TODO (yes / no) | |
+| Surfaces with a driver | TODO (e.g. `web: playwright`, `mobile: maestro`) | |
+| Default route for what can be automated | automate (`automate` / `manual-agent` / `manual-human`) | |
+| Evidence | `.qa/.tmp/<ID>/evidence/` | |
+| Execution report | `.qa/<domain>/executions/<YYYY-MM-DD>-<slug>.md` | |
+
 ## Code conventions (codegen)
 
 | Field | Value | Decision |
@@ -135,7 +147,9 @@ If the repo already uses other tag forms, map each role here: this table wins ov
 |---|---|
 | `@auto-candidate` | Deterministic with the current data and environment |
 | `@possible-auto` | Deterministic if the data or mock is prepared. Do not assume manual |
-| `@manual` | Hardware, native permissions or non-simulable preconditions |
+| `@manual` | Not automatable: hardware, native permissions or non-simulable preconditions. The agent can run it if the driver reaches it |
+
+The tag says whether it **can be** automated. How it is covered in practice is the **route**, a column in the plan: `automate` / `manual-agent` / `manual-human`.
 
 Look & Feel ("looks like the design") **does not generate a scenario**.
 
@@ -157,6 +171,13 @@ Look & Feel ("looks like the design") **does not generate a scenario**.
 
 Never change a `.feature` to turn a `system-defect` green.
 
+## Test manager (optional)
+
+| Field | Value | Decision |
+|---|---|---|
+| Tool | none | |
+| Profile | `.qa/integrations/test-manager.md` (exists only if it is connected) | |
+
 ## External documentation (optional)
 
 What the team documents, where and when it is offered. Empty = the agent offers nothing unless the human asks. Every write asks for explicit OK at that moment.
@@ -164,7 +185,9 @@ What the team documents, where and when it is offered. Empty = the agent offers 
 | What | Destination | Action | When to offer it | Active | Decision |
 |---|---|---|---|---|---|
 <!-- | Analysis | jira | comment on the issue | when closing GATE_ANALYSIS | yes | D-005 | -->
-<!-- | Scenarios | xray | test cases from the .feature files | when closing GATE_PLAN | no | | -->
+<!-- | Scenarios | test manager | test case | when closing GATE_PLAN | no | | -->
+<!-- | Manual execution | test manager | test execution | when closing GATE_EXECUTION | yes | | -->
+<!-- | Automated run | test manager | test execution | when closing GATE_REVIEW | no | | -->
 <!-- | Run result | confluence | page per regression | on request | yes | | -->
 
 Possible actions: `comment`, `subtask:<name>`, `linked issue`, `field:<name>`, `test case`, `test execution`, `page`, `file:<path>`.

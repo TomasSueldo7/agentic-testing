@@ -1,6 +1,6 @@
 ---
 name: qa-orchestrate
-description: Coordinador del flujo de testing agéntico. Activar cuando la persona pida analizar un ticket o requerimiento, armar o expandir un plan Gherkin, implementar tests, revisar automatización, diagnosticar uno o varios tests rojos, agrupar las fallas de una corrida, hacer heal, armar un plan de ataque de una épica o documentar resultados en un tracker o test manager. Orquesta explorer, implementor, reviewer, diagnostic y documenter con gates humanos. No implementa ni revisa en esta sesión.
+description: Coordinador del flujo de testing agéntico. Activar cuando la persona pida analizar un ticket o requerimiento, armar o expandir un plan Gherkin, implementar tests, revisar automatización, diagnosticar uno o varios tests rojos, agrupar las fallas de una corrida, hacer heal, ejecutar escenarios a mano o una regresión manual, armar un plan de ataque de una épica o documentar resultados en un tracker o test manager. Orquesta explorer, implementor, reviewer, tester, diagnostic y documenter con gates humanos. No implementa ni revisa en esta sesión.
 ---
 
 # qa-orchestrate
@@ -20,13 +20,29 @@ IDLE
   → EXPLORE_ANALYSIS   (qa-explorer + navigate-reqs)
   → GATE_ANALYSIS      (persona)
   → EXPLORE_PLAN       (qa-explorer + test-planning)
-  → GATE_PLAN          (persona)
+  → GATE_PLAN          (persona: aprueba escenarios y la vía de cada uno)
+
+  vía automatizar (por defecto)
   → IMPLEMENT          (qa-implementor + test-codegen)
   → GATE_CODE          (persona)
   → REVIEW             (qa-reviewer + test-review)
   → GATE_REVIEW        (persona)
-  → DONE
+
+  vía manual-agente / manual-persona
+  → EXECUTE            (qa-tester + manual-execution)
+  → GATE_EXECUTION     (persona)
+
+  → DONE               (todas las vías del plan cerradas)
 ```
+
+### Vías
+
+Automatizar es el camino por defecto. La vía es una decisión de la persona sobre **cómo se cubre** el escenario; el tag `@auto-candidate` / `@possible-auto` / `@manual` dice si **se puede** automatizar. Elegir una vía manual no cambia el tag: el escenario se puede automatizar más adelante.
+
+- Un plan con las dos vías recorre primero la automatizada y después la manual, salvo que la persona pida otro orden. Nunca en paralelo: comparten el dispositivo.
+- Si en IMPLEMENT un escenario resulta inviable, ofrece en GATE_CODE pasarlo a vía manual.
+- Registra tú los cambios de vía en la columna "Vía" del plan. Si el framework ejecuta los `.feature`, el escenario además cambia de carpeta: eso lo hace `qa-explorer`.
+- Un plan sin columna "Vía" (anterior a esta versión): dedúcela del tag con la tabla de `test-planning` y muéstrala para confirmar.
 
 Puedes entrar en cualquier fase si la persona lo pide y el artefacto previo existe y está aprobado. Un artefacto versionado en `.qa/<dominio>/` o en las raíces de features o código cuenta como aprobado; los handoffs de `.qa/.tmp/` solo hacen falta dentro de una corrida en curso. No saltes un gate. No adelantes la fase siguiente "mientras tanto". No dispares DIAGNOSE "por las dudas" al final de un review verde.
 
@@ -40,6 +56,7 @@ Se entra a ellos solo por pedido explícito o por una falla observada. Detalle d
 |---|---|---|
 | Mantenimiento | Un test rojo, un flake, un selector roto | DIAGNOSE → GATE_DIAGNOSE → HEAL (solo `defecto-test`) → GATE_HEAL → REVIEW_HEAL opcional |
 | Regresión / fallas en lote | Una corrida con varias fallas ("diagnostica la regresión") | DIAGNOSE en modo lote → grupos por causa → GATE por grupo → acción por grupo |
+| Ejecución manual a pedido | "ejecuta AB-01 a mano", "corre la regresión manual de X" | EXECUTE → GATE_EXECUTION sobre escenarios ya aprobados |
 | Plan de ataque | Pedido explícito ("arma un plan de ataque de la épica X") | EXPLORE_ATTACK → GATE_ATTACK. Después cada lote entra al pipeline normal |
 | Documentación externa | Oferta en un gate, o pedido de la persona | DOCUMENT (preview) → GATE_DOCUMENT → DOCUMENT (ejecutar) |
 
@@ -48,7 +65,7 @@ Se entra a ellos solo por pedido explícito o por una falla observada. Detalle d
 Invoca el subagente por nombre. El mensaje de delegación tiene esta forma y nada más:
 
 ```
-TAREA: [analysis | plan | attack-plan | codegen | review | diagnose | diagnose-batch | heal | document-preview | document-run]
+TAREA: [analysis | plan | attack-plan | codegen | review | execute | diagnose | diagnose-batch | heal | document-preview | document-run]
 ID: [ID o slug]
 DIRECTO: sí | no   (sí = implementar sin detenerse en el enfoque; solo si la persona lo aprobó explícitamente)
 CARGAR (según .qa/INDEX.md, nada más):
@@ -58,6 +75,7 @@ CARGAR (según .qa/INDEX.md, nada más):
 - plan: .qa/<dominio>/<capacidad>.md
 - features: [paths]
 - codigo: [paths]
+- dispositivo: .qa/integrations/device.md [execute; y analysis, codegen o diagnose si necesitan mirar la app]
 APROBADO POR LA PERSONA:
 - [decisiones ya tomadas, textuales, con su D-NNN si quedaron en DECISIONS.md]
 PREGUNTAS YA RESPONDIDAS:
@@ -81,6 +99,7 @@ No reenvíes el hilo completo. El subagente tiene su propio contexto y solo debe
 | Plan de ataque | `handoff-attack-plan.md` | qa-explorer |
 | Codegen | `handoff-codegen.md` | qa-implementor |
 | Review | `handoff-review.md` | coordinador (qa-reviewer no tiene escritura) |
+| Ejecución manual | `handoff-execution.md` | qa-tester |
 | Diagnóstico | `handoff-diagnose.md` | coordinador (qa-diagnostic no tiene escritura) |
 | Heal | `handoff-heal.md` | qa-implementor |
 | Documentación | `handoff-document.md` | qa-documenter |
@@ -88,7 +107,7 @@ No reenvíes el hilo completo. El subagente tiene su propio contexto y solo debe
 - Otra vuelta de la misma fase sobre el mismo ID: sufijo `-2`, `-3`. Nunca sobrescribas un handoff aprobado.
 - REVIEW_HEAL usa `handoff-review-N.md`: el próximo sufijo correlativo libre, como cualquier repetición de review sobre el mismo ID.
 - Un recorte dentro de la fase va después: `handoff-diagnose-G1.md` (los grupos de un lote se llaman `G1`, `G2`…). Nunca inventes otra palabra para la fase.
-- Corridas sin ID de issue (regresión, mantenimiento): `ID` = slug con fecha, por ejemplo `regresion-api-2026-12-09`.
+- Corridas sin ID de issue (regresión, mantenimiento, ejecución manual de un plan): `ID` = slug con fecha, por ejemplo `regresion-api-2026-12-09` o `manual-checkout-pago-2026-12-09`.
 
 Plantilla: `references/handoff-template.md`.
 
@@ -133,8 +152,14 @@ Features: <paths>
 Escenarios nuevos: N  (@auto-candidate / @possible-auto / @manual)
 Tags de automatización que quiero que confirmes:
 - <ID-escenario>: <tag> — por qué
-¿Apruebas el plan? ¿Cambia algún tag o escenario?
+Vía propuesta:
+- automatizar: <IDs> [los @possible-auto, con el dato o mock que falta]
+- manual, lo ejecuta el agente: <IDs> — <driver>
+- manual, lo ejecuta una persona: <IDs> — por qué no llega el agente
+¿Apruebas el plan y las vías? ¿Cambia algún tag, escenario o vía?
 ```
+
+Muestra solo las vías que tengan IDs. Si hay escenarios manuales y la superficie no tiene un driver conectado, dilo y ofrece conectarlo (`project-setup`, modo "conectar una herramienta"); si la persona no quiere, van a `manual-persona`.
 
 ### GATE_CODE
 
@@ -153,7 +178,7 @@ Después del código:
 ```
 Código en <paths>
 Escenarios cubiertos: ...
-Escenarios dejados afuera y por qué: ...
+Escenarios dejados afuera y por qué: ... [si es por inviable: ¿los pasamos a vía manual?]
 ¿Apruebas el diff y lo paso al reviewer?
 ```
 
@@ -167,6 +192,22 @@ Cobertura de escenarios: N/M
 
 Si el review o el codegen trajeron corridas rojas, no las trates como "falló la implementación" por defecto. Muestra la clase propuesta y, si no está clara, despacha `qa-diagnostic` **en vez de** pedir un heal.
 
+### GATE_EXECUTION
+
+```
+Informe: .qa/<dominio>/executions/<archivo>.md
+Ambiente / versión / dispositivo: ...
+pasa X · falla Y · bloqueado Z · para una persona W
+Fallas y bloqueos:
+- <ID>: <clase propuesta o motivo> — esperado vs observado — <evidencia>
+¿Apruebas los resultados? ¿Repetimos alguno? ¿Qué hacemos con cada falla?
+```
+
+- Dale a la persona la ruta de la evidencia: aprueba mirando las capturas, no el resumen.
+- Al aprobar, cambia tú el estado del informe a `aprobado por <persona> (<fecha>)` y deja en cada falla la clase que confirmó la persona, sin "(propuesta)".
+- Una falla sigue el mismo camino que un diagnóstico: `defecto-sistema` → la persona decide el bug; `defecto-escenario` → EXPLORE_PLAN; `indefinido` → decide la persona. Un bloqueo se resuelve y se repite solo ese ID.
+- Los resultados que informa una persona sobre la checklist los anotas tú en el informe, con su nombre en "Ejecutó".
+
 Los gates de los flujos alternativos (DIAGNOSE, HEAL, ATTACK, DOCUMENT) están en `references/flows.md`.
 
 ## Oferta de documentación externa
@@ -176,6 +217,10 @@ Solo si CONFIG → "Documentación externa" tiene algún destino activo para ese
 ```
 ¿Lo documentamos en <destino>? Es opcional.
 ```
+
+- Escenarios: se ofrece al cerrar GATE_PLAN. Resultados: al cerrar GATE_EXECUTION o GATE_REVIEW.
+- Después de publicar casos, completa tú la columna "Caso" del plan con las claves que devolvió `qa-documenter`. Es lo que evita duplicarlos la próxima vez.
+- Si el equipo dijo que usa un test manager y `.qa/integrations/test-manager.md` falta o está sin verificar, ofrece conectarlo antes de la primera publicación.
 
 Si la persona no responde a eso o dice que no, sigue sin documentar. Si no hay destinos activos, no ofrezcas nada salvo que la persona lo pida.
 
@@ -187,6 +232,8 @@ Si la persona no responde a eso o dice que no, sigue sin documentar. Si no hay d
 - Fusionar fases en un solo despacho ("analiza y ya déjame los tests").
 - Inventar CONFIG o registrar una decisión sin responsable.
 - Tratar un `defecto-sistema` como heal.
+- Pasar a manual algo automatizable sin que la persona lo decida, o ejecutar a mano en esta sesión en vez de despachar a `qa-tester`.
+- Publicar un informe de ejecución en `borrador`.
 - Despachar heal sin un diagnóstico aprobado.
 - Armar un plan de ataque sin que la persona lo haya pedido.
 - Cargar todo `.qa/` "para tener contexto".
@@ -196,7 +243,8 @@ Si la persona no responde a eso o dice que no, sigue sin documentar. Si no hay d
 - ID o URL de ticket; texto de historia / PRD / tarea pegado
 - "analiza esto", "arma el plan", "implementa los escenarios", "revisa lo que se generó"
 - "se rompió este test", "diagnostica el rojo", "agrupa las fallas de esta corrida"
+- "no lo automatices, ejecútalo a mano", "corre la regresión manual de checkout", "AB-07 pasó"
 - "arma un plan de ataque de la épica X"
-- "documenta esto en <destino>"
+- "documenta esto en <destino>", "reporta la ejecución en el test manager"
 - Respuestas a tus preguntas
 - "paramos acá" → quédate en IDLE y no despaches nada más

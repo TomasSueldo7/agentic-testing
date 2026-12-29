@@ -56,6 +56,16 @@ Sobre `data` y `comments`: son políticas del equipo. Muestra el ejemplo del stu
 - ¿Este entorno (el del agente) puede correr tests? ¿Con qué precondiciones (VPN, dispositivo, seed)?
 - ¿Se corre el recorte en codegen y en review? (Propuesta: sí, si el entorno puede.)
 
+**Ejecución manual con dispositivos.** Explícalo antes de preguntar: lo que no se automatice lo puede ejecutar el agente en la app real, con evidencia. Necesita un driver por superficie.
+
+- ¿Qué superficies puede manejar el agente y con qué herramienta? Muestra lo detectado y las opciones de `references/connect-tools.md`. "Ninguna" es válido: esos escenarios van a una checklist para una persona.
+- ¿En qué navegador, emulador o dispositivo? Si hay más de uno conectado, que lo elija la persona.
+- ¿En qué ambientes se puede ejecutar? Producción queda excluida siempre.
+- ¿Con qué cuentas de prueba, y de qué variable o archivo local salen?
+- ¿Qué acciones piden OK previo (pagos, envíos a terceros, borrados)?
+- Vía por defecto de lo automatizable (propuesta: `automatizar`).
+- ¿Dónde queda la evidencia? (Propuesta: `.qa/.tmp/<ID>/evidence/`, fuera de git; el informe sí se versiona. Si no hay test manager y el equipo necesita conservar las capturas, que elija una carpeta estable.)
+
 ## Bloque 7 — Automatización e IDs
 
 - Esquema de tags: muestra los tags que ya usan los `.feature` del repo y mapea cada uno a un rol de CONFIG → "Tags Gherkin" (trazabilidad, ID de escenario, plan, tipo, scope, automatización, tags del equipo). Los roles que el equipo no quiere se marcan "no".
@@ -74,6 +84,8 @@ Pregunta abierta, sin proponer un destino:
 - ¿Cuándo se ofrece? (al cerrar un gate, solo a pedido)
 Si todavía no lo saben, lo dejamos vacío: el agente no va a ofrecer nada y se puede definir después.
 ```
+
+**Test manager.** Pregunta cuál usa el equipo, si usa alguno, y conéctalo con `references/connect-tools.md`: sirve cualquiera. Ofrece dejarlo para después: se conecta en la primera publicación, y mientras tanto las ejecuciones quedan en `.qa/<dominio>/executions/`.
 
 Si el equipo declara algún destino, el agente `qa-documenter` se instala en el Paso 3; si no, se instala igual pero queda sin destinos activos.
 

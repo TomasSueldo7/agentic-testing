@@ -30,7 +30,7 @@ El `.feature` es la especificación; el código es la implementación. `test-cod
 
 - El flow `.yaml` no replica todos los tags del `.feature`. Lo habitual: el ID del escenario, los IDs de issue y los tags de suite (`smoke`, `regression`). Lo que diga CONFIG → Tags manda.
 - Por eso el `@smoke` / `@regression` del `.feature` define en qué suite queda el flow: elígelos con criterio.
-- Pasos que dependen de hardware real (GPS, cámara, modo avión desde fuera de la app) → evaluar `@possible-auto` o `@manual`.
+- Pasos que dependen de hardware real (GPS, cámara, modo avión desde fuera de la app) → evaluar `@possible-auto` o `@manual`. Un `@manual` puede ejecutarlo el agente si el driver llega (columna "Vía" del plan).
 
 ---
 

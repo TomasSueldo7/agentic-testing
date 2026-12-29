@@ -32,6 +32,8 @@ Frequent questions are answered with grep over the tags, which are the source of
 | Which domain and plan does AB-01 belong to? | Prefix `AB` → Domains table → `<domain>/INDEX.md` → plan |
 | Everything in a plan? | `grep -rln "@<domain>-<capability>" <features>` |
 | Was issue X already analyzed? | `ls .qa/.tmp/X/` (may be missing: it is temporary) and `grep -rln "X" .qa/*/CONTEXT.md` |
+| What is run by hand in a plan? | `grep -nE "manual-(agent\|human)" .qa/<domain>/<capability>.md` |
+| How did AB-01 go the last time it was run by hand? | `grep -rn "AB-01" .qa/*/executions/` and look at the newest date |
 | Is there a decision about Y? | `grep -n "Y" .qa/DECISIONS.md` |
 
 ## What to load per task
@@ -43,8 +45,9 @@ Frequent questions are answered with grep over the tags, which are the source of
 | Attack plan | `<domain>/INDEX.md` → `<domain>/CONTEXT.md` | features, code |
 | Codegen / heal | the plan → the `.feature` files of the IDs → `conventions/` marked by CONFIG → existing code by grep | CONTEXT, other plans |
 | Review | analysis → plan → `.feature` files of the IDs → code by grep | other domains |
+| Manual execution | the plan → `.feature` files of the IDs → `integrations/device.md` | CONTEXT, code, other plans |
 | Diagnosis | grep the ID → `.feature` + test → plan if needed | CONTEXT |
-| Documentation | only the artifact to document | everything else |
+| Documentation | only the artifact to document; `integrations/test-manager.md` if that is the destination | everything else |
 
 ## Files at the root of `.qa/`
 
@@ -53,4 +56,5 @@ Frequent questions are answered with grep over the tags, which are the source of
 | `CONFIG.md` | Current project configuration. Current state only |
 | `DECISIONS.md` | Decision log with owner. Append-only |
 | `conventions/` | House rules for codegen |
-| `<domain>/` | One folder per domain: `INDEX.md`, `CONTEXT.md`, plans |
+| `integrations/` | How devices (`device.md`) and the test manager (`test-manager.md`) are used here |
+| `<domain>/` | One folder per domain: `INDEX.md`, `CONTEXT.md`, plans, `executions/` (manual execution reports) |

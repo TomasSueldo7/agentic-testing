@@ -68,6 +68,12 @@ Only if CONFIG defines layer tags in the title. Details: `references/split-issue
 - Tag scoped to this repo → literal scope in Metadata (not `[inferred]`).
 - Tag scoped outside this repo → stop and ask: `full` or `light` analysis. No default.
 
+### Step 1e — Current app (optional)
+
+Only if `.qa/integrations/device.md` has a verified driver **and** the issue changes a screen that already exists. Open that screen and note how it behaves today: states, texts, validations. Mark it `[app]`.
+
+What you see is the **current** behavior, not the required one: it is useful for the regression and to spot ambiguities, never to invent an acceptance criterion. If the app contradicts the issue, it is a question for the human. Don't go through more screens than the issue's.
+
 ---
 
 ## Step 2 — Artifact name

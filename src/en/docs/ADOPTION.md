@@ -19,11 +19,30 @@ Set up the project for agentic testing.
 `project-setup` runs four steps:
 
 1. **Detect** — frameworks, folders, runner, environments, tracker, connected MCPs, whether an old `.qa/` already exists.
-2. **Decide** — interview in blocks: identity, tracker and sources (design included), test layout, initial domains, house conventions, environments, IDs, external documentation. Every answer is recorded in `DECISIONS.md` with your name.
+2. **Decide** — interview in blocks: identity, tracker and sources (design included), test layout, initial domains, house conventions, environments and devices, IDs, external documentation and test manager. Every answer is recorded in `DECISIONS.md` with your name.
 3. **Generate** — `.qa/` (indexes, CONFIG, DECISIONS, conventions), `.gitignore`, MCP tools for each agent (Claude Code), repo rules.
 4. **Validate** — consistency and summary.
 
 Anything you do not know yet, answer with "later": it stays as `TODO` and is asked when needed. A small, accurate CONFIG is better than a complete, invented one.
+
+### Devices: so the agent can use the app
+
+The agent runs by hand what is not automated, and takes selectors from the real app, only if there is a connected driver. The setup detects it or proposes one:
+
+| Surface | Usual options |
+|---|---|
+| Web | Playwright MCP · Chrome DevTools MCP |
+| Mobile | Maestro MCP · Appium MCP · Mobile MCP |
+| Desktop | Playwright MCP over CDP (Electron) · a desktop control MCP |
+| API | None: it uses the environment's HTTP client |
+
+Any other works if it covers the capabilities in `.qa/integrations/device.md`. The setup does not consider it connected until it opens the app, reads a text and saves a capture.
+
+If you don't connect any, the pipeline works the same: manual scenarios come out as a checklist for a human.
+
+### Test manager: any, now or later
+
+The setup asks which one the team uses and builds `.qa/integrations/test-manager.md` with whatever the tool allows: MCP, CLI, API or importing a file. You can leave it for later and ask for it when you need it: "Connect the test manager." Without a test manager, each execution stays as a report in `.qa/<domain>/executions/`.
 
 ## 3. First run
 
@@ -42,6 +61,11 @@ Wait for the analysis handoff, correct it, and only then move to the plan.
 | Resolves the ID or the project wrong | CONFIG → Identity / Tracker |
 | Searches docs by the issue instead of the epic | CONFIG → Sources + `navigate-reqs/references/sources.md` |
 | The explorer cannot read the tracker | `tools:` of `qa-explorer` (setup re-sync) |
+| A subagent says it can't open the app | The agent's `tools:`: it must include the driver's `mcp__<server>__*` (setup re-sync) |
+| The agent does not use the browser or the emulator | `.qa/integrations/device.md`: the surface is `not connected` or in `TODO` |
+| Captures are not saved | `device.md` → "Capture the screen to a file" |
+| Marks `pass` without evidence | Reject the handoff |
+| Cases get duplicated in the test manager | The plan's "Case" column and "Find a case" in `test-manager.md` |
 | Splits FE/BE wrong | CONFIG → "Issues split by layer" |
 | Creates a new plan when it should have expanded one | You at the gate; afterwards, the domain index |
 | Puts Look & Feel in Gherkin | Reject at the gate. Do not touch the skill |
@@ -74,6 +98,8 @@ If the repo already uses the previous version (`.qa/domains/<d>.md`, `.qa/PLANS-
 
 - Subagents only preload the skills in their frontmatter (`skills:`).
 - A subagent with `tools:` only sees those tools: MCP tools are added by name during the setup. The explorer gets read-only; the documenter, only the active destinations.
+- Device drivers are added as a whole server (`mcp__playwright__*`). Each action asks for permission: the setup offers to allow the read and interaction ones.
+- An MCP server just added to the project shows up after restarting the session and approving it.
 - Subagents cannot ask the human: questions come back in the handoff.
 - `qa-reviewer` and `qa-diagnostic` have no write access: the coordinator saves their handoffs.
 - Do not use the generic agents (Explore, Plan) for this flow: they do not preload these skills.
@@ -86,8 +112,8 @@ If the repo already uses the previous version (`.qa/domains/<d>.md`, `.qa/PLANS-
 
 ## 8. Maintaining the package
 
-The source of truth is `claude/.claude/`. The Cursor variant is regenerated with:
+The source of truth is `src/<language>/` in the package repo. Both variants are regenerated with:
 
 ```
-bash build-cursor.sh en
+node scripts/build.mjs
 ```

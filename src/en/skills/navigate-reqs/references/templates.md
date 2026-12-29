@@ -72,7 +72,7 @@ The domain templates (`INDEX.md`, `CONTEXT.md`) are in `project-setup/assets/qa-
 
 | Scenario | Origin | Condition | Expected result |
 |---|---|---|---|
-| [name] | literal / `[inferred-domain]` / `[inferred-prompt]` / `[prd]` / `[design]` / `[design-screenshot]` | [condition] | [result] |
+| [name] | literal / `[inferred-domain]` / `[inferred-prompt]` / `[prd]` / `[design]` / `[design-screenshot]` / `[app]` | [condition] | [result] |
 
 ### Regression
 

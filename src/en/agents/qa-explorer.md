@@ -1,7 +1,7 @@
 ---
 name: qa-explorer
 description: Analyzes requirements and builds or expands Gherkin plans. Use when the coordinator asks for the analysis of a ticket, PRD, story or design, a scenario plan, or an epic attack plan. Reads the tracker and the declared sources. Does not generate code. Does not talk to the human.
-tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
+tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, mcp__playwright__*, mcp__maestro__*, mcp__appium-mcp__*, mcp__mobile-mcp__*
 skills: navigate-reqs, test-planning
 model: inherit
 maxTurns: 40
@@ -31,6 +31,8 @@ You do one of these tasks, whichever the dispatch says. Never two in the same tu
 
 - Read the tracker, the wiki and the design directly with the read tools you have, if CONFIG declares those sources.
 - If a declared source does not respond (permissions, seat, error), do not simulate it: note it and continue with what is available, or return the question.
+
+- If the issue touches a screen that already exists and `.qa/integrations/device.md` has a verified driver, you can open it to see how it behaves today (`navigate-reqs`, Step 1e). Only look: do not run scenarios or change data.
 
 ## What not to do
 

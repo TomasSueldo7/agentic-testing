@@ -19,15 +19,26 @@ Detalles por tracker:
 - **Linear:** comentario o sub-issue.
 - **Azure DevOps:** comentario o work item hijo.
 
-## Test manager (Xray, Zephyr, TestRail)
+## Test manager (cualquiera)
+
+El cómo está en `.qa/integrations/test-manager.md`: tool, comando, endpoint o formato de archivo por capacidad, campos y estados. Acá, el qué. Si una capacidad figura como `no disponible`, usa su alternativa y dilo en el preview.
 
 | Acción | Contenido |
 |---|---|
 | `caso de prueba` | Un caso por escenario (no por Example). Clave estable: el ID del escenario (`AB-01`). Vínculo al issue o requerimiento por el tag de trazabilidad (`@<ID-issue>` o la forma de CONFIG → Tags Gherkin). Pasos = Given/When/Then del `.feature` |
-| `ejecución de prueba` | Resultado de una corrida: un registro por caso con estado y evidencia (extracto del error, link al reporte) |
+| `ejecución de prueba` | Una ejecución por corrida, con ambiente, versión, dispositivo y quién la hizo. Dentro, un resultado por caso: estado según la tabla "Estados", evidencia, y en las fallas esperado, observado y bug si hay |
 
-- **Xray:** suele importar `.feature` directamente (los tags de issue van primero por eso). Si hay API o CLI, importa; si no, genera el `.feature` o el zip para carga manual.
-- **Zephyr / TestRail:** si no hay integración, exporta CSV con columnas ID, título, precondición, pasos, resultado esperado, issue.
+Orden para reportar una ejecución:
+
+1. Resolver el caso de cada ID: columna "Caso" del plan → búsqueda por ID de escenario → no existe.
+2. Si faltan casos, el preview incluye crearlos como payloads aparte. La persona puede aprobar la ejecución sin ellos: esos IDs quedan solo en el informe.
+3. Abrir la ejecución nueva, o usar la que indicó el equipo (ciclo, run, plan, versión).
+4. Reportar un resultado por caso y adjuntar la evidencia.
+
+- **La primera publicación en una herramienta recién conectada es de un solo caso.** Lo es si ningún plan tiene un valor en la columna "Caso". El preview trae todo, pero pide OK solo para el payload 1: se escribe, la persona mira cómo quedó en la herramienta y recién ahí se ofrece el resto. Si la persona prefiere publicar todo junto, lo decide ella.
+- **Muchos casos:** el preview muestra la tabla completa de IDs y estados, y un payload entero de ejemplo.
+- **Si algo falla a mitad de camino:** detente y devuelve qué quedó escrito y qué no. No reintentes a ciegas: puede duplicar.
+- **Sin escritura o nivel `importación`:** genera el archivo con las columnas del perfil. Sin perfil, CSV con ID, título, precondición, pasos, resultado esperado, issue y, si es una ejecución, resultado, ambiente, versión, fecha y evidencia. Muchas herramientas también importan `.feature` o JUnit XML: úsalo si el perfil lo dice.
 - Al subir escenarios, avisa que esos IDs pasan a "subidos" (no se reutilizan).
 
 ## Wiki (Confluence, Notion)

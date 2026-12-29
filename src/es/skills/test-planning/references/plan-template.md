@@ -35,14 +35,16 @@ El plan **no contiene Gherkin embebido**: conecta issues, escenarios y archivos 
 
 ## Trazabilidad
 
-| ID | Issue(s) | Feature | Escenario | Automatización | Archivo .feature |
-|---|---|---|---|---|---|
-| [AB-01] | [ID] | [Feature] | [Scenario] | `@auto-candidate` / `@possible-auto` / `@manual` | [ruta] |
+| ID | Issue(s) | Feature | Escenario | Automatización | Vía | Caso | Archivo .feature |
+|---|---|---|---|---|---|---|---|
+| [AB-01] | [ID] | [Feature] | [Scenario] | `@auto-candidate` / `@possible-auto` / `@manual` | `automatizar` / `manual-agente` / `manual-persona` | [clave en el test manager o —] | [ruta] |
 
 ## Notas para el implementador
 
 [Fixtures o helpers a reutilizar, mocks, orden, entorno, y qué dato o mock volvería `@auto-candidate` a cada `@possible-auto`]
 ~~~
+
+"Vía" y "Caso" las mantiene el coordinador después de GATE_PLAN: la vía si la persona la cambia, el caso cuando se publica en un test manager.
 
 ## Expansión (se agrega al final del plan)
 

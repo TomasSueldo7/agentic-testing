@@ -1,9 +1,9 @@
 # Plantilla de handoff
 
-Archivo: `.qa/.tmp/<ID>/handoff-<fase>.md`. Fases: `analysis | plan | attack-plan | codegen | review | diagnose | heal | document`. Cada agente tiene su variante en su propio archivo; esta es la base común.
+Archivo: `.qa/.tmp/<ID>/handoff-<fase>.md`. Fases: `analysis | plan | attack-plan | codegen | review | execution | diagnose | heal | document`. Cada agente tiene su variante en su propio archivo; esta es la base común.
 
 ```markdown
-# Handoff — <Explorer|Implementor|Reviewer|Diagnostic|Documenter> — <fase> — <ID>
+# Handoff — <Explorer|Implementor|Reviewer|Tester|Diagnostic|Documenter> — <fase> — <ID>
 
 **Estado:** listo | cambios-requeridos | aprobado | aprobado-con-minors | bloqueado
 <!-- aprobado y aprobado-con-minors solo en review. Estados propios de fase, además de estos: explorer `necesita-decision`; implementor `enfoque`, `implementado`, `healeado`, `rojo-informado`; documenter `preview`, `escrito`. -->

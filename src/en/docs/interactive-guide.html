@@ -171,7 +171,7 @@ footer{font-size:14px;color:var(--mute)}
 
 <section class="band" id="walkthrough">
   <div class="in">
-    <h2>One issue end to end: six actors, four gates</h2>
+    <h2>One issue end to end: from the idea to the tests</h2>
     <p class="lede">Move forward with the buttons or the keyboard arrows. Each message shows who talks to whom and which file gets written.</p>
     <div class="seq">
       <div class="stage">
@@ -260,7 +260,7 @@ footer{font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<footer class="band"><div class="in">agentic-testing-v2 package · Claude Code and Cursor · English</div></footer>
+<footer class="band"><div class="in">agentic-testing package · Claude Code and Cursor · English</div></footer>
 
 <script>
 {
@@ -274,7 +274,7 @@ setup:{t:'Setup',s:'project-setup',who:['Coordinator','no subagent'],
  rows:[['When','`.qa/CONFIG.md` does not exist, the repo changed (re-sync) or you want to change a decision'],
  ['Steps','1 Detect (writes nothing) → 2 Decide (interview by blocks) → 3 Generate → 4 Validate'],
  ['Checks','Each surface has an adapter; repo roots exist; the `.feature` routing covers everything; mandatory conventions are not `TODO`; every CONFIG row cites a `D-NNN`; every decision has "Decided by"; each agent\'s tools match what was decided; `.qa/.tmp/` is in `.gitignore`; `INDEX.md` ≤ 100 lines and CONFIG ≤ 250'],
- ['Produces','`.qa/INDEX.md`, `CONFIG.md`, `DECISIONS.md`, `conventions/`, `.qa/<domain>/`, the `tools:` line of each agent, a section in `CLAUDE.md` or a Cursor rule']],
+ ['Produces','`.qa/INDEX.md`, `CONFIG.md`, `DECISIONS.md`, `conventions/`, `.qa/<domain>/`, the `tools:` line of each agent, a section in `CLAUDE.md` or a Cursor rule. `.qa/integrations/`: devices and test manager, if declared']],
  q:'Confirm the detection report; one decision block per message; OK before touching an existing file.',
  o:['Adopt what was inferred','Define it now','"Later": stays `TODO` and is asked when needed']},
 analisis:{t:'Analysis',s:'navigate-reqs',who:['qa-explorer'],
@@ -296,7 +296,7 @@ codegen:{t:'Codegen',s:'test-codegen',who:['qa-implementor'],
  rows:[['Receives','Approved plan, `.feature` files of the IDs, analysis, conventions, existing code by grep'],
  ['First','The Approach: files, helpers to reuse, data, IDs to implement and those left out. It stops there unless `DIRECT: yes`'],
  ['Layers','Framework adapter → house conventions (they win) → deep patterns only if the repo does not have something yet'],
- ['Rules','One scenario = one test · Then as an observable assertion · zero fixed waits · scenario ID in the title · does not implement `@manual`'],
+ ['Rules','One scenario = one test · Then as an observable assertion · zero fixed waits · scenario ID in the title · does not implement `@manual` or manual routes · selectors from the real app if there is a driver'],
  ['Checks afterwards','Runs only the slice. If there is red, it classifies it; it never touches the `.feature` or loosens the Then'],
  ['Produces','Test code, "Code" column of the index. Handoff: `handoff-codegen.md` with scenario → test map']],
  gate:'gc'},
@@ -305,6 +305,13 @@ review:{t:'Review',s:'test-review',who:['qa-reviewer','read-only'],
  ['Checks','Scenario-by-scenario coverage, fidelity to the story, practices, that the slice runs. See "Reviewer rules"'],
  ['Produces','`handoff-review.md` with status, findings, coverage and run (saved by the coordinator)']],
  gate:'gr'},
+ejec:{t:'Manual execution',s:'manual-execution',who:['qa-tester','real app'],
+ rows:[['When','Scenarios with a manual route: they can\'t be automated or you decided not to. Also on request: "run the manual regression of checkout"'],
+ ['With what','The driver the team declared in `.qa/integrations/device.md`: Playwright MCP, Maestro MCP, Appium MCP or another. For API, an HTTP client'],
+ ['How','Prepares the Given · does the When through the interface, without shortcuts · observes each Then and saves a capture · repeats every failure from a clean state'],
+ ['Result','`pass`, `fail`, `blocked` or `not-run`. No evidence, no `pass`'],
+ ['Produces','Report in `.qa/<domain>/executions/`, captures, checklist for what a human runs and selectors to automate later. Handoff: `handoff-execution.md`']],
+ gate:'ge'},
 diag:{t:'Diagnosis',s:'test-diagnose',who:['qa-diagnostic','read-only'],
  rows:[['When','Only on an observed failure or a maintenance request. Not a pipeline phase'],
  ['Receives','Scenario ID, test path, failing command, log'],
@@ -330,8 +337,8 @@ ataque:{t:'Attack plan',s:'attack-plan',who:['qa-explorer','on request only'],si
  q:'Do you approve the batches and the order? Do we start with batch 1?',o:['Approve','Reorder or split batches']},
 docu:{t:'External documentation',s:'qa-document',who:['qa-documenter','optional'],side:1,
  rows:[['When','If CONFIG has an active destination for that moment, or if you ask'],
- ['What','Analysis, scenarios, run result, confirmed bug'],
- ['Where','Tracker (comment, subtask with the name the team uses, linked issue, field), test manager, wiki or file'],
+ ['What','Analysis, scenarios, approved manual execution, automated run, confirmed bug'],
+ ['Where','Tracker (comment, subtask with the name the team uses, linked issue, field), any test manager (case and execution), wiki or file'],
  ['Rules','First a preview that writes nothing. An OK is valid for the payload you saw. It does not delete what humans wrote. Without write access, it goes to a file']],
  q:'Shall I write it? (yes / no / change X)',o:['Yes, by number','Change something in the payload','Do not document']},
 resync:{t:'Re-sync and changes',s:'project-setup',who:['Coordinator'],side:1,
@@ -341,14 +348,15 @@ resync:{t:'Re-sync and changes',s:'project-setup',who:['Coordinator'],side:1,
 };
 const G={
 ga:{t:'GATE_ANALYSIS',q:'Do you approve the analysis so we move on to test-planning? Or do you answer the questions first?',o:['Approve','Answer questions or correct: it gets re-dispatched','If there is a `gaps.md`, moving on is not offered: the answers are needed','Accept or decline the documentation offer']},
-gp:{t:'GATE_PLAN',q:'Do you approve the plan? Does any tag or scenario change?',o:['Approve','Change automation tags','Request scenario changes','Accept or decline documenting the scenarios']},
-gc:{t:'GATE_CODE',q:'Twice: "Do we proceed with this implementation?" (approach) and "Do you approve the diff so I pass it to the reviewer?"',o:['Approve','Correct the approach','Authorize `@possible-auto`','Request diff changes']},
+gp:{t:'GATE_PLAN',q:'Do you approve the plan and the routes? Does any tag, scenario or route change?',o:['Approve','Change automation tags','Choose the route: automate, manual by the agent or manual by a human','Request scenario changes','Accept or decline documenting the scenarios']},
+gc:{t:'GATE_CODE',q:'Twice: "Do we proceed with this implementation?" (approach) and "Do you approve the diff so I pass it to the reviewer?"',o:['Approve','Correct the approach','Authorize `@possible-auto`','Move a non-viable scenario to manual','Request diff changes']},
 gr:{t:'GATE_REVIEW',q:'Do you accept the report? Do we re-implement findings X, Y?',o:['Accept','Re-implement findings: back to codegen','On reds, decide according to the class']},
+ge:{t:'GATE_EXECUTION',q:'Do you approve the results? Do we repeat any? What do we do with each failure?',o:['Approve, looking at the captures','Repeat IDs','Decide on each failure: bug, fix the scenario or dismiss','Report what you ran yourself','Accept or decline reporting it in the test manager']},
 gd:{t:'GATE_DIAGNOSE',q:'Do you confirm the class and the action? Without this, no code or Gherkin is touched.',o:['Confirm','Change the class or the action','`system-defect`: decide whether a bug is opened','`scenario-defect`: back to the plan','`infra`: fix the environment']},
 gh:{t:'GATE_HEAL',q:'"Was the .feature touched?: no". Do you approve the heal? Do you want a review of the patch?',o:['Approve','Request REVIEW_HEAL (`handoff-review-N.md`)','Reject if the `.feature` was touched']}
 };
 const L=[
- ['Pipeline: you start it with an issue, ticket or PRD',['setup','analisis','ga','plan','gp','codegen','gc','review','gr']],
+ ['Pipeline: you start it with an issue, ticket or PRD',['setup','analisis','ga','plan','gp','codegen','gc','review','gr','ejec','ge']],
  ['Maintenance: only on an observed failure',['diag','gd','heal','gh']],
  ['Side flows: they never start on their own',['lote','ataque','docu','resync']]
 ];
@@ -380,8 +388,8 @@ const S=[
 [1,2,'TASK plan','With the approved analysis.'],
 [2,5,'Writes the plan','.feature files · .qa/<domain>/<capability>.md · prefix and next NN in the index'],
 [2,1,'handoff-plan.md','Scenarios, automation tags, what was expanded.'],
-[1,0,'GATE_PLAN','Do you approve the plan? Does any tag or scenario change?',1],
-[0,1,'Approval',''],
+[1,0,'GATE_PLAN','Do you approve the plan and the routes? Does any tag, scenario or route change?',1],
+[0,1,'Approval','This walkthrough follows the automate route. Whatever you mark as manual is run by qa-tester after the review.'],
 [1,3,'TASK codegen','Approved plan, .feature files of the IDs, conventions.'],
 [3,1,'handoff-codegen.md: Approach','Files, helpers to reuse, data, IDs to implement. No code yet.'],
 [1,0,'GATE_CODE: approach','Do we proceed with this implementation?',1],
@@ -394,7 +402,7 @@ const S=[
 [1,4,'TASK review, isolated context','The agent that implemented never reviews.'],
 [4,1,'Review report','Status, findings with file and line, coverage, run. The coordinator saves it in handoff-review.md.'],
 [1,0,'GATE_REVIEW','Do you accept the report? Do we re-implement findings X, Y?',1],
-[0,1,'Accepts the report','The issue is done.'],
+[0,1,'Accepts the report','The issue is done, unless there are scenarios with a manual route: qa-tester runs those and shows them to you at GATE_EXECUTION.'],
 [1,0,'Documentation offer','Only if CONFIG has an active destination for this moment. It is optional.',1]
 ];
 let cur=0;
@@ -456,13 +464,14 @@ $('rtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 rtab(0);
 
 /* ---------- context ---------- */
-const F=[['idx','.qa/INDEX.md','root'],['cfg','.qa/CONFIG.md','current'],['dec','.qa/DECISIONS.md','grep if needed'],['dix','.qa/<domain>/INDEX.md','domain index'],['ctx','.qa/<domain>/CONTEXT.md','business'],['his','.qa/<domain>/HISTORY.md','almost never'],['pln','.qa/<domain>/<capability>.md','plan'],['ana','.qa/.tmp/<ID>/analysis.md','temporary'],['fea','*.feature of the IDs','by grep'],['cnv','.qa/conventions/','codegen'],['cod','test code','by grep']];
+const F=[['idx','.qa/INDEX.md','root'],['cfg','.qa/CONFIG.md','current'],['dec','.qa/DECISIONS.md','grep if needed'],['dix','.qa/<domain>/INDEX.md','domain index'],['ctx','.qa/<domain>/CONTEXT.md','business'],['his','.qa/<domain>/HISTORY.md','almost never'],['pln','.qa/<domain>/<capability>.md','plan'],['ana','.qa/.tmp/<ID>/analysis.md','temporary'],['fea','*.feature of the IDs','by grep'],['cnv','.qa/conventions/','codegen'],['int','.qa/integrations/','devices and test manager'],['cod','test code','by grep']];
 const K=[
 ['Analysis',['idx','cfg','dix','ctx'],'Does not load plans, features or code.'],
 ['Plan',['idx','cfg','dix','ctx','ana','pln','fea'],'Does not load other plans or other domains (except those in "Relationships").'],
 ['Attack plan',['idx','cfg','dix','ctx'],'No features or code: the attack plan has no scenarios.'],
 ['Codegen / heal',['cfg','ana','pln','fea','cnv','cod'],'Does not load CONTEXT or other plans. Existing code is found by grep.'],
 ['Review',['cfg','ana','pln','fea','cnv','cod'],'Does not load other domains.'],
+['Manual execution',['cfg','pln','fea','int'],'Uses device.md. Does not load CONTEXT, code or other plans.'],
 ['Diagnosis',['cfg','fea','cod','pln'],'Starts with a grep of the ID; the plan only if needed. Does not load CONTEXT.'],
 ['Documentation',['cfg','ana'],'Only the artifact to document (here, an analysis) and the CONFIG destinations.']
 ];
@@ -475,7 +484,7 @@ task(0);
 $('bud').innerHTML=[['.qa/INDEX.md',100],['.qa/<domain>/INDEX.md',150],['.qa/CONFIG.md',250],['.qa/<domain>/CONTEXT.md',300],['plan <capability>.md',300]].map(([f,n])=>`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><code style="flex:none;width:210px">${esc(f)}</code><div style="flex:1;background:var(--card);border-radius:6px;height:22px"><div style="width:${n/3}%;height:100%;background:var(--sky);border-radius:6px"></div></div><b style="flex:none;width:70px">${n} lines</b></div>`).join('');
 
 /* ---------- decisions ---------- */
-const B=[['1. Identity','Scenario language, product name, ticket prefix'],['2. Tracker and sources','Tracker and access; whether the diagnosis reads the tracker; wiki, design, product repo, API contracts; issues split by layer'],['3. Test layout','Per surface: framework, .feature and code paths, command; routing of automatable and manual files'],['4. Initial domains','Optional: business areas in kebab-case'],['5. House conventions','naming, folders, selectors, data, waits, comments: adopt, define or leave for later; which ones are mandatory'],['6. Environments and execution','Environments, whether the agent can run tests, preconditions, whether the slice runs in codegen and review'],['7. Automation and IDs','Automation tags, Look & Feel rule, ID rule and what counts as "uploaded"'],['8. External documentation','What, where, how and when it is offered. Empty = nothing is offered']];
+const B=[['1. Identity','Scenario language, product name, ticket prefix'],['2. Tracker and sources','Tracker and access; whether the diagnosis reads the tracker; wiki, design, product repo, API contracts; issues split by layer'],['3. Test layout','Per surface: framework, .feature and code paths, command; routing of automatable and manual files'],['4. Initial domains','Optional: business areas in kebab-case'],['5. House conventions','naming, folders, selectors, data, waits, comments: adopt, define or leave for later; which ones are mandatory'],['6. Environments and execution','Environments, whether the agent can run tests, preconditions, whether the slice runs in codegen and review. Devices: driver, allowed environments, accounts and evidence'],['7. Automation and IDs','Automation tags, Look & Feel rule, ID rule and what counts as "uploaded"'],['8. External documentation','What, where, how and when it is offered. Empty = nothing is offered. Test manager: any, now or later']];
 $('blocks').innerHTML=B.map(([t,d])=>`<div class="blk"><b>${t}</b>${esc(d)}</div>`).join('');
 
 /* ---------- help ---------- */
@@ -503,17 +512,21 @@ const Q=[
 ['The repo has a .qa/ from the previous version','Run the setup: it proposes the migration domain by domain.'],
 ['A whole epic needs to be tackled','Ask for an attack plan. The agent does not propose it on its own.'],
 ['You want the full E2E flow of a domain','"Generate the E2E for <domain>".'],
+['You don\'t want to automate a scenario','Change its route at GATE_PLAN or GATE_CODE: "run AB-04 by hand". The tag stays as it was.'],
+['The agent does not use the browser or the emulator','Check `.qa/integrations/device.md`. If it is `not connected`: "Connect the emulator."'],
+['The manual execution ended up blocked','It is not a product failure: resolve the reason (driver, data, environment or OK) and ask to repeat only that ID.'],
+['The team uses another test manager','"Connect the test manager": any of them works, through MCP, CLI, API or importing a file.'],
 ['You want to document in the tracker or test manager','"Document <artifact> in <destination>". You will see the payload before anything is written.']
 ];
 const draw=()=>{const v=$('q').value.trim().toLowerCase();const r=Q.filter(([a,b])=>(a+' '+b).toLowerCase().includes(v));
  $('faq').innerHTML=r.length?r.map(([a,b])=>`<details><summary>${esc(a)}</summary><p>${md(b)}</p></details>`).join(''):'<p>Nothing matches. Try another word or check the glossary.</p>'};
 $('q').addEventListener('input',draw);draw();
-const H=[['Set up','Set up the project for agentic testing.'],['Start an issue','Analyze PROJ-123 and follow the agentic testing flow.'],['Plan','Build the plan.'],['Code','Implement the scenarios.'],['Review','Review what was generated.'],['Maintenance','This test broke. Diagnose the red.'],['Batch','Group the failures of this run.'],['Attack plan','Build an attack plan for epic X.'],['Document','Document this in <destination>.'],['Change a decision','Let\'s change the decision on <topic>.'],['Stop','Let\'s stop here.']];
+const H=[['Set up','Set up the project for agentic testing.'],['Start an issue','Analyze PROJ-123 and follow the agentic testing flow.'],['Plan','Build the plan.'],['Code','Implement the scenarios.'],['Review','Review what was generated.'],['Maintenance','This test broke. Diagnose the red.'],['Manual execution','Run the manual regression of <plan>.'],['Connect a tool','Connect the test manager.'],['Batch','Group the failures of this run.'],['Attack plan','Build an attack plan for epic X.'],['Document','Document this in <destination>.'],['Change a decision','Let\'s change the decision on <topic>.'],['Stop','Let\'s stop here.']];
 $('ph').innerHTML=H.map(([a,b],i)=>`<div><em>${a}</em><q>${esc(b)}</q><button data-i="${i}">Copy</button></div>`).join('');
 $('ph').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(H[+b.dataset.i][1]);b.textContent='Copied'}catch{b.textContent='Select it and copy'}setTimeout(()=>b.textContent='Copy',1600)});
 
 /* ---------- glossary ---------- */
-const W=[['Coordinator','The main session with the qa-orchestrate skill. The only one that talks to you'],['Subagent','qa-explorer, qa-implementor, qa-reviewer, qa-diagnostic, qa-documenter. They work in their own context and return a handoff'],['Gate','Point where the flow stops until you approve, correct or answer'],['Handoff','File .qa/.tmp/<ID>/handoff-<phase>.md with what was done, what was inferred and the open questions'],['Dispatch','The coordinator\'s message to a subagent: TASK, ID, LOAD, APPROVED, QUESTIONS, CONSTRAINTS'],['Domain','Business area (checkout, not api-orders). Folder .qa/<domain>/'],['Capability / plan','Stories that share screen, actor and data. File .qa/<domain>/<capability>.md, no Gherkin'],['Scenario ID','@<PREFIX>-<NN>, stable. An ID uploaded to a tracker or test manager is retired'],['Slice','The minimal subset of tests that is run, never the whole suite by default'],['Approach','What the implementor proposes before writing code'],['Heal','Minimal patch for an approved test-defect. It never changes the scenario'],['Light mode','Analysis of an issue that is tested outside the repo: context only, no plan'],['Critical gap','A gap that blocks the analysis and produces gaps.md'],['Inference','A fact not in the issue, marked with its origin until you confirm it'],['House convention','A .qa/conventions/ rule that wins over the adapter'],['Adapter','Short per-framework guide used by test-codegen'],['Re-sync','project-setup mode for when the repo changed']];
+const W=[['Coordinator','The main session with the qa-orchestrate skill. The only one that talks to you'],['Subagent','qa-explorer, qa-implementor, qa-reviewer, qa-tester, qa-diagnostic, qa-documenter. They work in their own context and return a handoff'],['Gate','Point where the flow stops until you approve, correct or answer'],['Handoff','File .qa/.tmp/<ID>/handoff-<phase>.md with what was done, what was inferred and the open questions'],['Dispatch','The coordinator\'s message to a subagent: TASK, ID, LOAD, APPROVED, QUESTIONS, CONSTRAINTS'],['Domain','Business area (checkout, not api-orders). Folder .qa/<domain>/'],['Capability / plan','Stories that share screen, actor and data. File .qa/<domain>/<capability>.md, no Gherkin'],['Scenario ID','@<PREFIX>-<NN>, stable. An ID uploaded to a tracker or test manager is retired'],['Route','How a scenario is covered: automate, manual-agent or manual-human. You decide it and it does not change the tag'],['Driver','The tool the agent uses to open and use the app'],['Evidence','Capture or response in a file that shows what was observed in a Then'],['Slice','The minimal subset of tests that is run, never the whole suite by default'],['Approach','What the implementor proposes before writing code'],['Heal','Minimal patch for an approved test-defect. It never changes the scenario'],['Light mode','Analysis of an issue that is tested outside the repo: context only, no plan'],['Critical gap','A gap that blocks the analysis and produces gaps.md'],['Inference','A fact not in the issue, marked with its origin until you confirm it'],['House convention','A .qa/conventions/ rule that wins over the adapter'],['Adapter','Short per-framework guide used by test-codegen'],['Re-sync','project-setup mode for when the repo changed']];
 $('gl').innerHTML=W.map(([a,b])=>`<div><b>${esc(a)}</b><br>${esc(b)}</div>`).join('');
 
 addEventListener('claude:export',e=>e.detail.setRows('#faq',Q.map(([a,b])=>({'Situation':a,'What to do':b}))));

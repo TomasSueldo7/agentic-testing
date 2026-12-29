@@ -15,12 +15,14 @@ Conventions: `H` = human. `HO` = handoff `.qa/.tmp/<ID>/handoff-<phase>.md`. "Ap
 | EXPLORE_ANALYSIS | work | `qa-explorer` + `navigate-reqs` | `analysis` | Issue/ticket/PRD/text input | `analysis.md` or `gaps.md`; domain updated | `handoff-analysis.md` |
 | GATE_ANALYSIS | gate | H | — | Analysis HO | Approved / answers / corrections | — |
 | EXPLORE_PLAN | work | `qa-explorer` + `test-planning` | `plan` | `analysis.md` approved, no `gaps.md`, not light. Correction of an already implemented test without analysis: plan + `.feature` | `.feature`, plan, indexes | `handoff-plan.md` |
-| GATE_PLAN | gate | H | — | Plan HO | Approved / tag or scenario changes | — |
-| IMPLEMENT | work | `qa-implementor` + `test-codegen` | `codegen` | Plan approved; CONFIG ≠ `gherkin-only` | Approach; then code + "Code" column (direct if `DIRECT: yes`) | `handoff-codegen.md` |
+| GATE_PLAN | gate | H | — | Plan HO | Approved / tag, scenario or route changes | — |
+| IMPLEMENT | work | `qa-implementor` + `test-codegen` | `codegen` | Plan approved with IDs on route `automate`; CONFIG ≠ `gherkin-only` | Approach; then code + "Code" column (direct if `DIRECT: yes`) | `handoff-codegen.md` |
 | GATE_CODE | gate (2 steps) | H | — | HO with Status `approach` or `implemented` / `red-reported` | Approach approved → IMPLEMENT; diff approved → REVIEW | — |
 | REVIEW | work | `qa-reviewer` + `test-review` | `review` | Diff approved; plan exists; analysis, or plan + `.feature` if the test was already implemented | Status `approved` / `approved-with-minors` / `changes-required` (coordinator saves the HO) | `handoff-review.md` |
 | GATE_REVIEW | gate | H | — | Review HO | Accepted / re-implement findings | — |
-| DONE | terminal | — | — | Review accepted | — | — |
+| EXECUTE | work | `qa-tester` + `manual-execution` | `execute` | Approved scenarios with route `manual-agent` or `manual-human`, or explicit request from H. Driver verified in `device.md` (no driver: checklist only) | Report in `draft`, evidence, checklist for H if any | `handoff-execution.md` |
+| GATE_EXECUTION | gate | H | — | Execution HO | Results approved / repeat IDs / action per failure | — |
+| DONE | terminal | — | — | Every route in the plan closed: review accepted and execution approved, whichever apply | — | — |
 | DIAGNOSE | work | `qa-diagnostic` + `test-diagnose` | `diagnose` / `diagnose-batch` | Observed failure or maintenance request | Status, result, class + action (batch: `## Groups` section) | `handoff-diagnose.md` (coordinator); per-group slice `handoff-diagnose-G1.md` |
 | GATE_DIAGNOSE | gate (per group in batch) | H | — | Diagnosis HO | Class and action confirmed | — |
 | HEAL | work | `qa-implementor` + `test-codegen` heal mode | `heal` | Approved diagnosis: `test-defect` + `heal-test` | Minimal patch | `handoff-heal.md` |
@@ -48,26 +50,37 @@ Conventions: `H` = human. `HO` = handoff `.qa/.tmp/<ID>/handoff-<phase>.md`. "Ap
 | GATE_ANALYSIS | H corrects or answers | EXPLORE_ANALYSIS | Re-dispatch with answers in `APPROVED BY THE HUMAN` / `ANSWERED QUESTIONS` |
 | GATE_ANALYSIS | H approves; `light` analysis | IDLE | No plan for that ID |
 | GATE_ANALYSIS | H approves | EXPLORE_PLAN | Write Approved in the HO; record D-NNN if applicable |
-| EXPLORE_PLAN | HO ready | GATE_PLAN | Show plan, features, count per tag, tags to confirm |
+| EXPLORE_PLAN | HO ready | GATE_PLAN | Show plan, features, count per tag, tags to confirm, proposed route per ID |
 | GATE_PLAN | H changes tags or scenarios | EXPLORE_PLAN | Re-dispatch with corrections |
-| GATE_PLAN | H approves | IMPLEMENT | Write Approved; pass authorized `@possible-auto`; `DIRECT: yes` only if H explicitly approved it |
+| GATE_PLAN | H changes only a route | GATE_PLAN | Update the "Route" column yourself. If the framework executes the `.feature` files, re-dispatch EXPLORE_PLAN to move the scenario |
+| GATE_PLAN | H approves; no ID on route `automate` | EXECUTE | Write Approved; dispatch with both ID lists |
+| GATE_PLAN | H approves; there are IDs on route `automate` | IMPLEMENT | Write Approved; pass authorized `@possible-auto`; `DIRECT: yes` only if H explicitly approved it |
 | IMPLEMENT | HO with Status `approach` | GATE_CODE (approach) | Show framework, files, data |
 | GATE_CODE (approach) | H approves | IMPLEMENT | Re-dispatch with the approved approach (HO suffix `-2`) |
 | IMPLEMENT | HO with Status `implemented` / `red-reported` | GATE_CODE (diff) | Show code, covered, left out |
-| IMPLEMENT | HO with Status `blocked` | GATE_CODE | Show questions; do not reinterpret the Gherkin |
+| IMPLEMENT | HO with Status `blocked` | GATE_CODE | Show questions; do not reinterpret the Gherkin. If the scenario is not viable to automate, offer the manual route |
+| GATE_CODE | H moves IDs to a manual route | same gate | Update the "Route" column; they run in EXECUTE |
 | GATE_CODE (diff) | Red with unclear class | DIAGNOSE | Dispatch `qa-diagnostic` **instead of** heal |
 | GATE_CODE (diff) | H approves | REVIEW | Dispatch with analysis, plan, features, map, code |
 | REVIEW | Reviewer markdown | GATE_REVIEW | Save `handoff-review.md`; show findings and coverage |
 | GATE_REVIEW | H asks to re-implement findings | IMPLEMENT | Re-dispatch with findings X, Y |
 | GATE_REVIEW | Red with unclear class | DIAGNOSE | Same as in GATE_CODE |
-| GATE_REVIEW | H accepts | DONE | Write Approved. Do not trigger DIAGNOSE "just in case" |
+| GATE_REVIEW | H accepts; IDs on a manual route still not run | EXECUTE | Write Approved; dispatch only those IDs |
+| GATE_REVIEW | H accepts; nothing left | DONE | Write Approved. Do not trigger DIAGNOSE "just in case" |
+| EXECUTE | HO ready | GATE_EXECUTION | Show totals, failures, blocks and path of the evidence |
+| GATE_EXECUTION | H asks to repeat, or a block was resolved | EXECUTE | Only those IDs |
+| GATE_EXECUTION | `scenario-defect` failure confirmed | EXPLORE_PLAN | Affected IDs |
+| GATE_EXECUTION | `system-defect` failure confirmed | same gate | H decides on the bug; DOCUMENT offer if there is a destination |
+| GATE_EXECUTION | H reports checklist results | same gate | Write them into the report with their name |
+| GATE_EXECUTION | H approves | DONE | Report → `approved by <human>`; DOCUMENT offer if there is a destination |
 | any | "let's stop here" | IDLE | Dispatch nothing else |
 | IDLE | H asks for a specific phase | that phase | Only if the previous artifact exists and is approved. Versioned in `.qa/<domain>/` or in the feature/code roots = approved; `.tmp` handoffs only within a run in progress |
 
-### 2.2 Maintenance and batch
+### 2.2 Maintenance, batch and execution on request
 
 | From | Event / condition | To | Action |
 |---|---|---|---|
+| IDLE / DONE | H asks to run scenarios or a plan by hand | EXECUTE | ID = issue or slug with date (`manual-<plan>-<YYYY-MM-DD>`). Works for any approved scenario, automated ones included |
 | IDLE / DONE | A red test, flake, broken selector | DIAGNOSE (`diagnose`) | ID = scenario or slug with date |
 | IDLE / DONE | Run with several failures | DIAGNOSE (`diagnose-batch`) | ID = slug with date (`regression-<layer>-<YYYY-MM-DD>`) |
 | DIAGNOSE | Diagnostic markdown | GATE_DIAGNOSE | Save `handoff-diagnose.md`; show class, evidence, action |
@@ -102,10 +115,11 @@ Conventions: `H` = human. `HO` = handoff `.qa/.tmp/<ID>/handoff-<phase>.md`. "Ap
 | Gate | Check in the HO / artifact | If it fails | Minimum question |
 |---|---|---|---|
 | GATE_ANALYSIS | Does `gaps.md` exist? · Status · inferences and `[assume — confirm]` · questions · proposed domain (new or existing) · "Offerable documentation" | `gaps.md` → do not offer planning | Do you approve the analysis so we move on to test-planning? |
-| GATE_PLAN | New plan vs expansion · count of `@auto-candidate` / `@possible-auto` / `@manual` · tags that need confirmation · no Look & Feel | — | Do you approve the plan? Does any tag or scenario change? |
+| GATE_PLAN | New plan vs expansion · count of `@auto-candidate` / `@possible-auto` / `@manual` · tags that need confirmation · route of each ID · no Look & Feel | There are `manual-agent` IDs without a verified driver → offer to connect it or `manual-human` | Do you approve the plan and the routes? Does any tag, scenario or route change? |
 | GATE_CODE (approach) | Framework · files · data · out-of-scope IDs · mandatory conventions in `TODO` noted | — | Do we proceed with this implementation? |
 | GATE_CODE (diff) | Scenario → test map · left out with reason · run and class per ID · `.feature` untouched | Red without a clear class → DIAGNOSE | Do you approve the diff so I pass it to the reviewer? |
 | GATE_REVIEW | Status · critical / major / minor · coverage N/M · run (`not-run` ≠ green) · classified reds | Red without a clear class → DIAGNOSE | Do you accept the report? Do we re-implement X, Y? |
+| GATE_EXECUTION | Allowed environment and version · one result per ID · existing evidence for each `pass` and `fail` · failure repeated from a clean state · class or reason · device restored | `pass` without evidence → not shown as `pass`: re-dispatch that ID | Do you approve the results? Do we repeat any? What do we do with each failure? |
 | GATE_DIAGNOSE | Status · result (`not-reproduced` has no class) · class · action · command + real excerpt · patch only if `test-defect` | No evidence → `undetermined` | Do you confirm the class and the action? |
 | GATE_DIAGNOSE (batch) | Totals · preliminary groups · reproduced representative per group · `infra` group if almost everything failed the same way | — | Do you confirm groups, classes and actions? Approval per group |
 | GATE_HEAL | Was the `.feature` touched? (must be no) · patch within what was approved | `.feature` touched without a `scenario-defect` approved separately → reject | Do you approve the heal? Review of the patch? |
@@ -134,7 +148,11 @@ In all of them: numbered questions, never filled in yourself. Approved → write
 | 12 | Offer documentation without an active destination in CONFIG (unless asked) |
 | 13 | Load all of `.qa/`; forward the whole thread to a subagent |
 | 14 | Invent a handoff phase name outside the closed list; overwrite an approved HO |
-| 15 | Patch another phase's artifact yourself |
+| 15 | Patch another phase's artifact yourself. Your exceptions: the plan's "Route" and "Case" columns, the status of the execution report and the attack plan tracking |
+| 16 | Move something automatable to manual without H deciding it; change an automation tag because the route changed |
+| 17 | Run in production, or perform a "need prior OK" action without the OK in the dispatch |
+| 18 | Accept as `pass` an execution without evidence, or publish a report in `draft` |
+| 19 | Have two agents using the same device |
 
 ---
 
@@ -160,6 +178,7 @@ Observable signal → recommendation the coordinator offers. They are offered, n
 | `gaps.md` | GATE_ANALYSIS | Get answers to the `gaps.md` questions (in the ticket or from whoever owns them) and re-analyze | `navigate-reqs` Step 4 |
 | Gap "several features not separated" | `gaps.md` | Clarify or separate the scope before continuing | `navigate-reqs` Step 4 |
 | Issue touches two domains | analysis | Split it into two plans; leave it noted in the analysis | `test-planning` Quality rules |
+| `@manual` scenarios and no connected driver | GATE_PLAN | Offer to connect the device tool; if not, a checklist for a human | `connect-tools.md` |
 | Layer tag scoped outside the repo | analysis | Ask for a choice: full or light analysis (no default) | `split-issues.md` |
 | A declared source returns a permissions or seat error | HO | The CONFIG decision does not match the real access: propose a decision change (e.g. design via screenshots) | `sources.md` |
 | The explorer could not read the tracker | HO | Review `qa-explorer` `tools:` (re-sync); meanwhile, paste title + description + AC | ADOPTION §4, `tracker-adapters.md` |
@@ -174,6 +193,11 @@ Observable signal → recommendation the coordinator offers. They are offered, n
 |---|---|---|---|
 | Mandatory convention in `TODO` noted in the approach | GATE_CODE | Define it ("let's change the decision on <convention>") or unmark it as mandatory | `test-codegen` Step 1, setup 4a |
 | Same kind of `test-defect` repeated (selector, wait, data) across diagnoses or findings | diagnose / review HO | Define or tighten the convention (`selectors.md`, `waits.md`, `data.md`) and mark it mandatory via a decision change | `conventions/README.md`, `qa-orchestrate` step 6 |
+| Scenario not viable to automate | GATE_CODE | Offer the manual route, without changing the tag | SKILL "Routes" |
+| Repeated `driver` blocks on the same surface | GATE_EXECUTION | Add it to "What the driver cannot reach" and move those IDs to `manual-human`, or change the driver | `device.md` |
+| Repeated `data` blocks | GATE_EXECUTION | Define the data policy (`data.md`) or prepare the data | `test-data-strategies.md` |
+| An `@auto-candidate` was run by hand several runs in a row | the domain's reports | Mention that selectors are already noted and that it can be automated; H decides | `manual-execution` Step 5 |
+| Test manager declared and not verified | documentation offer | Connect it before the first publication | `connect-tools.md` |
 | Review `not-run` | GATE_REVIEW | Make clear it is not green; check CONFIG → "Can the agent's environment run tests?" and preconditions | `test-review` Step 5 |
 | Red without a clear class in codegen or review | GATE_CODE / GATE_REVIEW | Propose diagnosis, not heal | SKILL GATE_REVIEW |
 | Run with several failures | H's request / report | Propose `diagnose-batch` instead of diagnosing test by test | `flows.md` §2 |

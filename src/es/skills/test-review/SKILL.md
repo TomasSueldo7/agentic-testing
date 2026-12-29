@@ -23,7 +23,7 @@ Si falta el plan, detente. No hagas un review "de oído". Si falta el análisis 
 
 ## Paso 2 — Cobertura escenario por escenario
 
-Para cada ID `@auto-candidate` (o `@possible-auto` autorizado):
+Para cada ID con vía `automatizar` (`@auto-candidate`, o `@possible-auto` autorizado):
 
 1. ¿Existe un test con ese ID?
 2. ¿El Given se materializa (fixture, seed, preparación por API) y no se "asume"?
@@ -33,7 +33,7 @@ Para cada ID `@auto-candidate` (o `@possible-auto` autorizado):
 
 Marca `cubre` / `cubre-parcial` / `no-cubre`.
 
-`@manual` no se penaliza por no tener código. Se penaliza si alguien lo implementó mal, o si un `@auto-candidate` quedó sin implementar sin nota.
+`@manual` y los escenarios con vía manual no se penalizan por no tener código: los cubre EXECUTE. Se penaliza si alguien lo implementó mal, o si un `@auto-candidate` quedó sin implementar sin nota.
 
 ## Paso 3 — Fidelidad a la historia
 

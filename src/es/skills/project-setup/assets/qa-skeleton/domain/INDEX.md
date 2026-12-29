@@ -34,3 +34,4 @@ Regla de IDs: correlativos por historia. Un número de un escenario borrado que 
 | `HISTORY.md` | Lo que salió de CONTEXT al compactar (no se carga salvo que haga falta) |
 | `<capacidad>-e2e.md` | E2E de dominio y su estado |
 | `attack-plan.md` | Plan de ataque, solo si se pidió |
+| `executions/` | Informes de ejecución manual, uno por corrida |

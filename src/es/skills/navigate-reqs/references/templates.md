@@ -72,7 +72,7 @@ Las plantillas del dominio (`INDEX.md`, `CONTEXT.md`) están en `project-setup/a
 
 | Escenario | Origen | Condición | Resultado esperado |
 |---|---|---|---|
-| [nombre] | literal / `[inferido-dominio]` / `[inferido-prompt]` / `[prd]` / `[diseño]` / `[diseño-captura]` | [condición] | [resultado] |
+| [nombre] | literal / `[inferido-dominio]` / `[inferido-prompt]` / `[prd]` / `[diseño]` / `[diseño-captura]` / `[app]` | [condición] | [resultado] |
 
 ### Regresión
 

@@ -68,6 +68,12 @@ Solo si CONFIG define tags de capa en el título. Detalle: `references/split-iss
 - Tag con alcance en este repo → scope literal en Metadata (no `[inferido]`).
 - Tag con alcance fuera de este repo → detente y pregunta: análisis `completo` o `liviano`. Sin default.
 
+### Paso 1e — App actual (opcional)
+
+Solo si `.qa/integrations/device.md` tiene un driver verificado **y** el issue modifica una pantalla que ya existe. Abre esa pantalla y anota cómo se comporta hoy: estados, textos, validaciones. Marca `[app]`.
+
+Lo que se ve es el comportamiento **actual**, no el requerido: sirve para la regresión y para detectar ambigüedades, nunca para inventar un criterio de aceptación. Si la app contradice el issue, es una pregunta para la persona. No recorras más pantallas que las del issue.
+
 ---
 
 ## Paso 2 — Nombre del artefacto

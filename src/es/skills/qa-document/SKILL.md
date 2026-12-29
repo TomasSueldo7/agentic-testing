@@ -1,6 +1,6 @@
 ---
 name: qa-document
-description: Documenta artefactos de QA fuera del repo (análisis, escenarios, resultados de corrida, bugs) en el destino que el equipo eligió — tracker, test manager como Xray, Zephyr o TestRail, wiki, o archivo exportable. Activar con "documenta esto en Jira", "sube los escenarios a Xray", "publica el resultado de la regresión", "crea el bug", o cuando qa-documenter recibe un despacho. Siempre en dos tiempos — preview del payload y, con OK explícito, escritura. Es opcional en el flujo.
+description: Documenta artefactos de QA fuera del repo (análisis, escenarios, resultados de corrida, bugs) en el destino que el equipo eligió — tracker, cualquier test manager, wiki o archivo exportable. Activar con "documenta esto en Jira", "sube los escenarios al test manager", "reporta la ejecución", "publica el resultado de la regresión", "crea el bug", o cuando qa-documenter recibe un despacho. Siempre en dos tiempos — preview del payload y, con OK explícito, escritura. Es opcional en el flujo.
 ---
 
 # qa-document
@@ -20,15 +20,18 @@ Nunca ejecutes con un payload distinto del aprobado. Si algo cambió entre el pr
 
 ## Paso 1 — Resolver qué y dónde
 
-1. **Qué:** análisis (`analysis.md`), escenarios (filas de Trazabilidad con `@<ID>` + rutas de `.feature`), resultado de corrida (sección `## Grupos` de `handoff-diagnose.md` + totales), bug (un grupo `defecto-sistema`).
+1. **Qué:** análisis (`analysis.md`), escenarios (filas de Trazabilidad con `@<ID>` + rutas de `.feature`), resultado de corrida, bug (un `defecto-sistema` confirmado). El resultado sale de:
+   - **Ejecución manual:** el informe de `.qa/<dominio>/executions/`, solo si su estado es `aprobado`.
+   - **Corrida automatizada:** el reporte del runner, o la sección "Corrida" de `handoff-review.md` si fue el recorte de un issue.
+   - **Regresión con fallas:** además, la sección `## Grupos` de `handoff-diagnose.md`.
 2. **Dónde y cómo:** la fila de CONFIG que corresponde, o lo que la persona pidió. Si no hay fila y la persona no dijo destino, pregunta. No propongas un destino por tu cuenta.
 3. **Acceso:** el que CONFIG declare (MCP, CLI, API). Si no hay acceso de escritura, el destino pasa a `archivo` (export para carga manual) y se avisa.
 
-Procedimiento por destino: `references/destinations.md`.
+Procedimiento por destino: `references/destinations.md`. Si el destino es un test manager, lee también `.qa/integrations/test-manager.md`: dice cómo se hace cada operación en la herramienta del equipo. Si falta o no está verificado (salvo con nivel `importación`, donde el primer archivo es la verificación), detente y pide al coordinador que lo conecte (`project-setup`, modo "conectar una herramienta"); la alternativa es exportar a archivo.
 
 ## Paso 2 — Preview
 
-Lectura, sin pedir permiso: busca si ya existe lo que vas a crear (comentario previo, subtarea con ese nombre, caso de prueba con ese ID, página con ese título). Si existe, la acción es **actualizar**, no crear.
+Lectura, sin pedir permiso: busca si ya existe lo que vas a crear (comentario previo, subtarea con ese nombre, caso de prueba con ese ID, página con ese título). Si existe, la acción es **actualizar**, no crear. Para casos de prueba, primero la columna "Caso" del plan y después la búsqueda por ID de escenario.
 
 Arma el handoff `handoff-document.md`:
 
@@ -62,6 +65,7 @@ Arma el handoff `handoff-document.md`:
 ## Paso 4 — Registro
 
 - En `.qa/<dominio>/CONTEXT.md` → "Issues analizados", columna "Documentado en": destino + key.
+- Si se crearon o vincularon casos, devuelve en el handoff la tabla `ID de escenario → clave del caso`. El coordinador la pasa a la columna "Caso" del plan.
 - Si se subieron escenarios a un test manager y CONFIG → "IDs de escenario" define que eso cuenta como "subido", anota en `.qa/<dominio>/INDEX.md` que esos IDs ya no se reutilizan.
 
 ## Reglas
@@ -70,4 +74,6 @@ Arma el handoff `handoff-document.md`:
 - Un OK vale para el payload que se mostró, no para "documentar en general".
 - Nunca documentes un análisis bloqueado (`gaps.md`) ni un plan sin escenarios del issue.
 - Nunca borres ni sobrescribas contenido escrito por personas en el destino: agrega o actualiza solo lo que esta skill creó antes.
-- Nada de secretos, credenciales ni datos personales en el payload.
+- Nunca reportes un informe en `borrador` ni un resultado que la persona no aprobó.
+- No conviertas un resultado: un `bloqueado` no se reporta como falla ni como éxito.
+- Nada de secretos, credenciales ni datos personales en el payload, tampoco en las capturas adjuntas: ábrelas antes de adjuntarlas.

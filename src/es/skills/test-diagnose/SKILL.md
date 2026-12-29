@@ -44,6 +44,8 @@ Corre el recorte más chico. No la suite entera.
    No → `defecto-sistema`. Fin.
    Sí, y aun así falla → `defecto-test` (espera, timing, iframe, estado sucio).
 
+**Para responder la 3, mira la app.** Si `.qa/integrations/device.md` tiene un driver verificado para esa superficie, recorre el escenario a mano hasta el `Then` y guarda una captura en la carpeta de evidencia de CONFIG. A mano funciona y el test falla → `defecto-test`. A mano también falla → `defecto-sistema`. Es la evidencia que más separa una clase de la otra: úsala antes de dejar un `indefinido`. Respeta las reglas de uso del perfil; no hace falta para una falla de API que ya reproduce un request.
+
 Nunca respondas la 3 reescribiendo la 1.
 
 Duda entre sistema y test → no elijas heal: clase `indefinido`, acción `decidir-persona`.

@@ -23,13 +23,19 @@ flowchart TD
     GA -->|"approved"| PL["Gherkin plan: qa-explorer + test-planning"]
     PL --> GP{"GATE_PLAN"}
     GP -->|"changes"| PL
-    GP -->|"approved"| CG["Codegen: qa-implementor + test-codegen"]
+    GP -->|"route automate"| CG["Codegen: qa-implementor + test-codegen"]
+    GP -->|"manual routes only"| EX["Manual execution: qa-tester + manual-execution"]
     CG --> GC{"GATE_CODE: approach and diff"}
     GC -->|"corrections"| CG
     GC -->|"approved"| RV["Review: qa-reviewer + test-review"]
     RV --> GR{"GATE_REVIEW"}
     GR -->|"re-implement findings"| CG
+    GR -->|"accepted, manual ones left"| EX
     GR -->|"accepted"| DONE["DONE"]
+    EX --> GE{"GATE_EXECUTION"}
+    GE -->|"repeat IDs"| EX
+    GE -->|"wrong scenario"| PL
+    GE -->|"approved"| DONE
     DONE -.->|"observed failure: CI, regression, old test"| RUN["Run with failures"]
     RUN --> DG["Diagnosis: qa-diagnostic + test-diagnose"]
     DG --> GD{"GATE_DIAGNOSE"}
@@ -57,6 +63,11 @@ flowchart LR
         A2 --> A3{"GATE_ATTACK"}
         A3 --> A4["Each batch enters the normal pipeline"]
     end
+    subgraph MANU["Manual execution on request"]
+        E1["You ask to run scenarios or a plan's manual regression"] --> E2["qa-tester on the real app"]
+        E2 --> E3{"GATE_EXECUTION"}
+        E3 --> E4["Approved report; optional: publish it"]
+    end
     subgraph DOCS["External documentation: optional"]
         D1["Offer at a gate or your request"] --> D2["document-preview"]
         D2 --> D3{"GATE_DOCUMENT"}
@@ -70,12 +81,27 @@ flowchart LR
 
 | Flow | How it starts | Who | Gate |
 |---|---|---|---|
-| Pipeline | You give it an issue, ticket, PRD or text | Explorer → Implementor → Reviewer | One between each phase |
+| Pipeline | You give it an issue, ticket, PRD or text | Explorer → Implementor → Reviewer, and Tester for the manual part | One between each phase |
+| Manual execution on request | "Run AB-01 by hand", "run the manual regression of X" | Tester | Results with evidence |
 | Maintenance | A red test, a flake, a broken selector | Diagnostic → Implementor (heal) | Class and action; then the patch |
 | Batch diagnosis | A run with several failures | Diagnostic | Class and action **per group** |
 | Attack plan | Only if you ask for one for an epic | Explorer | Batches and order |
 | Documentation | Offer at a gate (if CONFIG has it active) or your request | Documenter | Exact payload, destination by destination |
 | Setup / re-sync / decision change | First time, repo change or decision change | Coordinator with `project-setup` | You confirm each block and each change |
+
+---
+
+### How each scenario is covered: the route
+
+Automating is the default path. At GATE_PLAN you confirm the route of each scenario:
+
+| Route | When it is proposed | Who |
+|---|---|---|
+| `automate` | `@auto-candidate`, and `@possible-auto` with what is missing noted | Implementor → Reviewer |
+| `manual-agent` | `@manual` that the device driver reaches, or you decided not to automate it | Tester, on the real app |
+| `manual-human` | The driver can't reach it (hardware, canvas, biometrics) or there is no connected driver | You, with the checklist the Tester prepares |
+
+The route does not change the tag: an `@auto-candidate` you run by hand can be automated whenever you want. If a scenario turns out not to be viable during codegen, you are offered to move it to manual right there.
 
 ---
 
@@ -88,6 +114,7 @@ sequenceDiagram
     participant E as qa-explorer
     participant I as qa-implementor
     participant R as qa-reviewer
+    participant T as qa-tester
     participant Q as Repo and .qa
 
     P->>C: Analyze PROJ-123
@@ -117,6 +144,13 @@ sequenceDiagram
     C->>Q: Saves handoff-review.md
     C->>P: GATE_REVIEW with status, findings and coverage
     P->>C: Accepts the report
+    opt There are scenarios with a manual route
+        C->>T: TASK execute
+        T->>Q: Report, captures and checklist for the human
+        T-->>C: handoff-execution.md
+        C->>P: GATE_EXECUTION with results and evidence
+        P->>C: Approves, asks to repeat or decides on each failure
+    end
     opt CONFIG has an active destination for that moment
         C->>P: Offers to document. It is optional
     end
@@ -140,8 +174,8 @@ Notes:
 | **Who** | The coordinator with the `project-setup` skill (no subagent) |
 | **When** | `.qa/CONFIG.md` does not exist (initial setup), the repo changed (re-sync) or you want to change a decision |
 | **Steps** | 1 Detect (writes nothing) → 2 Decide (interview by blocks) → 3 Generate → 4 Validate |
-| **Checks (step 4)** | Each surface has an adapter (or uses the generic one); repo roots exist; the `.feature` routing covers every combination in use; mandatory conventions are not `TODO`; every CONFIG row cites an existing `D-NNN`; every decision has "Decided by"; the explorer has read tools, the documenter only those of active destinations and the diagnostic tracker read access only if decided; `.qa/.tmp/` is in `.gitignore`; `INDEX.md` ≤ 100 lines and `CONFIG.md` ≤ 250 |
-| **Produces** | `.qa/INDEX.md`, `.qa/CONFIG.md`, `.qa/DECISIONS.md`, `.qa/conventions/`, `.qa/<domain>/` (initial domains only), a `.gitignore` line, the `tools:` line of each agent (Claude Code), a section in `CLAUDE.md` or the rule `.cursor/rules/agentic-testing.mdc` |
+| **Checks (step 4)** | Each surface has an adapter (or uses the generic one); repo roots exist; the `.feature` routing covers every combination in use; mandatory conventions are not `TODO`; every CONFIG row cites an existing `D-NNN`; every decision has "Decided by"; the explorer has read tools, the documenter only those of active destinations and the diagnostic tracker read access only if decided; each surface with a driver opened the app and saved a capture; the test manager, if any, answered a read; `.qa/.tmp/` is in `.gitignore`; `INDEX.md` ≤ 100 lines and `CONFIG.md` ≤ 250 |
+| **Produces** | `.qa/INDEX.md`, `.qa/CONFIG.md`, `.qa/DECISIONS.md`, `.qa/conventions/`, `.qa/integrations/` (devices and test manager, if declared), `.qa/<domain>/` (initial domains only), a `.gitignore` line, the `tools:` line of each agent (Claude Code), a section in `CLAUDE.md` or the rule `.cursor/rules/agentic-testing.mdc` |
 | **Asks you** | To confirm the detection report; one decision block per message; OK to generate; diff and OK before touching an existing file |
 | **Your options** | Adopt what was inferred, define it now, or "later" (stays `TODO` and is asked when a skill needs it) |
 
@@ -176,8 +210,8 @@ Special cases it will ask you about:
 | **Minimum coverage** | Happy path, literal unhappy paths, inferred unhappy paths with reasonable certainty, regression if the analysis flags it |
 | **Tags** | `@<issue-ID> @<PREFIX>-<NN> @<domain>-<capability> @<type> @<scope> @<automation>` by default; CONFIG → "Gherkin tags" can map each role to the tags the repo already uses |
 | **Produces** | `.feature` in `<root-folder>/<domain>/<story>.feature`; plan `.qa/<domain>/<capability>.md` (index and traceability, no Gherkin); `.qa/<domain>/INDEX.md` (capability, prefix and next NN); `CONTEXT.md` (Plan column). Handoff: `handoff-plan.md` |
-| **GATE_PLAN** | "Do you approve the plan? Does any tag or scenario change?" |
-| **Your options** | Approve · change automation tags · request scenario changes (it gets re-dispatched) · accept or decline documenting the scenarios |
+| **GATE_PLAN** | "Do you approve the plan and the routes? Does any tag, scenario or route change?" |
+| **Your options** | Approve · change automation tags · change a scenario's route · request scenario changes (it gets re-dispatched) · accept or decline documenting the scenarios |
 
 Automation tag:
 
@@ -185,7 +219,7 @@ Automation tag:
 |---|---|---|
 | `@auto-candidate` | Deterministic with the current data and environment | Implemented |
 | `@possible-auto` | Deterministic if the data or mock is prepared | Implemented only with your OK; the plan says what is missing |
-| `@manual` | Hardware, native permissions, non-simulable preconditions, or no framework for its scope | Not implemented |
+| `@manual` | Hardware, native permissions, non-simulable preconditions, or no framework for its scope | Not implemented: the Tester or a human runs it (3.10) |
 | (none) | Look & Feel | No scenario is generated |
 
 The **domain E2E** is only built if you ask for it ("generate the E2E for checkout"). If any issue of the flow is missing, it stays `⏳ Blocked` in `<capability>-e2e.md`.
@@ -198,14 +232,15 @@ The **domain E2E** is only built if you ask for it ("generate the E2E for checko
 | **First: Approach** | Resolved framework, files to create or edit, page objects and helpers to reuse, data strategy, IDs to implement and those left out. It stops there unless the dispatch carries `DIRECT: yes` |
 | **Layers** | Framework adapter (always) → `.qa/conventions/` (always) → deep patterns (only to create something the repo does not have yet) |
 | **Precedence** | What you approved in this run > `.qa/conventions/` > CONFIG > adapter > patterns |
-| **Rules** | One scenario = one test · `Then` as an observable assertion · selectors in the page / screen object · independent tests · zero fixed waits · no secrets or real data · scenario ID in the test title or tag · does not implement `@manual` · does not add cases |
+| **Rules** | One scenario = one test · `Then` as an observable assertion · selectors in the page / screen object · independent tests · zero fixed waits · no secrets or real data · scenario ID in the test title or tag · does not implement `@manual` or manual routes · does not add cases |
+| **Selectors** | If there is a verified driver, it reads them from the real app. If not, it notes which ones it could not confirm |
 | **Checks afterwards** | Runs only the slice it wrote. If there is red, it classifies it (see section 5); it does not touch the `.feature` or loosen the `Then` |
 | **Produces** | Test code; "Code" column in `.qa/<domain>/INDEX.md`. Handoff: `handoff-codegen.md` with scenario → test map, command and result |
 | **GATE_CODE (approach)** | "Do we proceed with this implementation?" |
 | **GATE_CODE (diff)** | "Do you approve the diff so I pass it to the reviewer?" |
 | **Your options** | Approve · correct the approach · authorize `@possible-auto` · request diff changes · on a red with an unclear class, the coordinator dispatches a diagnosis instead of a heal |
 
-If CONFIG says `gherkin-only`, there is no code to generate.
+If CONFIG says `gherkin-only`, there is no code to generate: the scenarios go to manual execution.
 
 ### 3.4 Review — `qa-reviewer` + `test-review`
 
@@ -226,7 +261,7 @@ Not a pipeline phase. It comes in only on an observed failure or a maintenance r
 | | |
 |---|---|
 | **Receives** | Scenario ID, test path, failing command, log |
-| **Checks** | Finds `.feature` and test by grep · reproduces with the smallest slice · applies the three questions (section 5) · if it could be data missing from the environment, verifies that before blaming the product |
+| **Checks** | Finds `.feature` and test by grep · reproduces with the smallest slice · applies the three questions (section 5) · if in doubt between system and test and there is a driver, walks the scenario by hand · if it could be data missing from the environment, verifies that before blaming the product |
 | **Produces** | `handoff-diagnose.md` (saved by the coordinator) with status (`ready` / `blocked`), result (`reproduced` / `not-reproduced` / `could-not-run`), class, suggested action, command, real excerpt, evidence and, only for `test-defect`, the minimal proposed patch |
 | **GATE_DIAGNOSE** | "Do you confirm the class and the action? Without this, no code or Gherkin is touched." |
 | **Your options** | Confirm · change the class or the action · `system-defect`: decide whether a bug is opened · `scenario-defect`: back to the plan (or the analysis) · `infra`: fix the environment |
@@ -281,11 +316,30 @@ flowchart LR
 
 | | |
 |---|---|
-| **What gets documented** | Analysis, scenarios, run result, bug (a confirmed `system-defect` group) |
-| **Where** | Tracker (comment, subtask with the name the team uses, linked issue, field), test manager (test case, test execution), wiki (page), export file |
+| **What gets documented** | Analysis, scenarios, manual execution (only an approved report), automated run, bug (a confirmed `system-defect`) |
+| **Where** | Tracker (comment, subtask with the name the team uses, linked issue, field), test manager (test case, execution with one result per case), wiki (page), export file |
+| **Test manager** | Any: `.qa/integrations/test-manager.md` says how each operation is done in yours. The first publication is a single case, so you can see how it looks. Each case's key is stored in the plan's "Case" column and prevents duplicates |
 | **Checks in the preview** | Whether what it will create already exists; if so, the action is update |
 | **GATE_DOCUMENT** | "Shall I write it? (yes / no / change X)" |
 | **Rules** | An OK is valid for the payload you saw. It does not document a blocked analysis or a plan without scenarios for the issue. It does not delete or overwrite what humans wrote. Without write access, the destination becomes an export file |
+
+### 3.10 Manual execution — `qa-tester` + `manual-execution`
+
+The agent walks through the real app the way a human would. It comes in after the review (or straight from the plan, if there is nothing to automate), or when you ask for it.
+
+| | |
+|---|---|
+| **Receives** | Approved IDs with a manual route, or the ones you asked for; plan; `.feature`; `.qa/integrations/device.md` |
+| **Checks first** | That the environment is allowed (production never), which version is being tested, and that a trial capture ends up on disk |
+| **How it runs** | Prepares the `Given` and checks it · does the `When` through the interface, without shortcuts · waits for and observes each `Then`, with a capture · repeats every failure once from a clean state |
+| **Result** | `pass` (every `Then` observed, with evidence) · `fail` (the product showed something else) · `blocked` (it could not get there: driver, data, environment or action without OK) · `not-run` |
+| **If it fails** | Proposes `system-defect`, `scenario-defect` or `undetermined`. If it passed on the repetition, it stays as an intermittent failure: it is not rounded up to `pass` |
+| **Produces** | Versioned report in `.qa/<domain>/executions/`, captures in the evidence folder, checklist for what a human runs, selectors seen, to automate later. Handoff: `handoff-execution.md` |
+| **Does not** | Test code, changes to the `.feature` or the plan, publishing results, "need prior OK" actions without your OK |
+| **GATE_EXECUTION** | "Do you approve the results? Do we repeat any? What do we do with each failure?" |
+| **Your options** | Approve · repeat IDs · decide on a bug, fix the scenario or dismiss · report what you ran yourself ("AB-07 passed") · accept or decline reporting it in the test manager |
+
+Approve by looking at the captures, not just the summary: it is the only check on what the agent says it saw.
 
 ---
 
@@ -305,7 +359,7 @@ For each `@auto-candidate` (or authorized `@possible-auto`) scenario:
 | 4 | Does the Then observe the Gherkin result and not a proxy? | |
 | 5 | Is the related AC exercised? | |
 
-`@manual` is not penalized for having no code. It is penalized if someone implemented it wrong, or if an `@auto-candidate` was left unimplemented without a note.
+`@manual` and manual routes are not penalized for having no code. It is penalized if someone implemented it wrong, or if an `@auto-candidate` was left unimplemented without a note.
 
 ### 4.2 Fidelity to the story
 
@@ -386,7 +440,10 @@ flowchart TD
     Q2 -->|"yes"| Q3{"Question 3: Does the product do what the Then asks?"}
     Q3 -->|"no"| DS["system-defect"]
     Q3 -->|"yes and it still fails"| DT2["test-defect: wait, timing, dirty state"]
-    Q3 -->|"doubt between system and test"| IND["undetermined"]
+    Q3 -->|"doubt"| MAN{"Is there a driver? Walk it by hand"}
+    MAN -->|"works by hand"| DT
+    MAN -->|"also fails by hand"| DS
+    MAN -->|"can't be separated"| IND["undetermined"]
 ```
 
 | Class | The test | The scenario | The product | Suggested action | Who follows | Forbidden |
@@ -412,6 +469,8 @@ flowchart TD
     CFG -.->|"cites D-NNN"| DEC[".qa/DECISIONS.md: log with owner"]
     DOM --> CTX[".qa/domain/CONTEXT.md: analysis and plan only"]
     DOM --> PLAN[".qa/domain/capability.md: plan and traceability"]
+    ROOT --> INT[".qa/integrations/: devices and test manager"]
+    DOM --> EXE[".qa/domain/executions/: manual execution reports"]
     PLAN --> FEAT[".feature files: source of truth for Gherkin"]
     FEAT -.->|"grep the scenario ID"| CODE["Test code"]
     CTX -.->|"when compacting"| HIST[".qa/domain/HISTORY.md"]
@@ -436,8 +495,9 @@ What to load per task:
 | Attack plan | domain index → `CONTEXT.md` | features, code |
 | Codegen / heal | the plan → `.feature` files of the IDs → conventions → existing code by grep | CONTEXT, other plans |
 | Review | analysis → plan → `.feature` files of the IDs → code by grep | other domains |
+| Manual execution | the plan → `.feature` files of the IDs → `integrations/device.md` | CONTEXT, code, other plans |
 | Diagnosis | grep the ID → `.feature` + test → plan if needed | CONTEXT |
-| Documentation | only the artifact to document | everything else |
+| Documentation | only the artifact to document, and `integrations/test-manager.md` if it is the destination | everything else |
 
 Budgets (when exceeded, compact: what is no longer current goes to `HISTORY.md` or `DECISIONS.md` and a pointer stays; never delete without moving):
 
@@ -466,9 +526,9 @@ No team preference has a hidden default. The agent detects, proposes and asks; t
 | 3. Test layout | Per surface: framework, `.feature` and code paths, command; routing of automatable and manual files |
 | 4. Initial domains | Optional: business areas in kebab-case |
 | 5. House conventions | `naming`, `folders`, `selectors`, `data`, `waits`, `comments`: adopt what was inferred, define, or leave for later; whether they are mandatory |
-| 6. Environments and execution | Environments, whether the agent's environment can run tests, preconditions, whether the slice runs in codegen and review |
+| 6. Environments and execution | Environments, whether the agent's environment can run tests, preconditions, whether the slice runs in codegen and review. Manual execution: driver and device per surface, allowed environments, test accounts, actions that need OK, default route, where the evidence goes |
 | 7. Automation and IDs | Automation tags, Look & Feel rule, ID rule and what counts as "uploaded" |
-| 8. External documentation | What, where, how and when it is offered. Empty = the agent offers nothing |
+| 8. External documentation | What, where, how and when it is offered. Empty = the agent offers nothing. Test manager: which one and how it is accessed, or leave it for later |
 
 ### 7.2 How it gets recorded
 
@@ -521,6 +581,12 @@ For "where each symptom gets fixed" in the configuration, see `ADOPTION.md` §4.
 | The repo has a `.qa/` from the previous version | Run the setup: it proposes the migration domain by domain |
 | A whole epic needs to be tackled | Ask for an attack plan. The agent does not propose it on its own |
 | You want the full E2E flow of a domain | "Generate the E2E for <domain>" |
+| You don't want to automate a scenario | Change its route at GATE_PLAN or GATE_CODE: "run AB-04 by hand". The tag stays as it was |
+| You want to automate something that was being run by hand | "Automate AB-04." The selectors the Tester noted are a starting point |
+| The agent does not use the browser or the emulator | Check `.qa/integrations/device.md`. If it is `not connected`: "Connect the emulator." |
+| The manual execution ended up `blocked` | It is not a product failure: resolve the reason (driver, data, environment or OK) and ask to repeat only that ID |
+| A manual failure is `intermittent` | Ask to repeat it as many times as needed before opening a bug. The agent does not count it as `pass` |
+| The team switched test managers | "Connect the test manager": the profile is rebuilt. The old keys in the "Case" column need a review |
 | You want to document in the tracker or test manager | "Document <artifact> in <destination>". You will see the payload before anything is written |
 
 ### Phrases the coordinator recognizes
@@ -532,6 +598,8 @@ For "where each symptom gets fixed" in the configuration, see `ADOPTION.md` §4.
 | Plan | "Build the plan" · "add it to the <capability> plan" |
 | Code | "Implement the scenarios" (if you do not want the approach gate, approve that explicitly: the coordinator dispatches with `DIRECT: yes`) |
 | Review | "Review what was generated." |
+| Manual execution | "Run AB-01 by hand" · "run the manual regression of <plan>" · "AB-07 passed" |
+| Connect a tool | "Connect the test manager" · "connect the emulator" |
 | Maintenance | "This test broke" · "diagnose the red" · "group the failures of this run" |
 | Attack plan | "Build an attack plan for epic X." |
 | Document | "Document this in <destination>." |
@@ -545,7 +613,7 @@ For "where each symptom gets fixed" in the configuration, see `ADOPTION.md` §4.
 | Term | Meaning |
 |---|---|
 | Coordinator | The main session with the `qa-orchestrate` skill. The only one that talks to you |
-| Subagent | `qa-explorer`, `qa-implementor`, `qa-reviewer`, `qa-diagnostic`, `qa-documenter`. They work in their own context and return a handoff |
+| Subagent | `qa-explorer`, `qa-implementor`, `qa-reviewer`, `qa-tester`, `qa-diagnostic`, `qa-documenter`. They work in their own context and return a handoff |
 | Gate | Point where the flow stops until you approve, correct or answer |
 | Handoff | File `.qa/.tmp/<ID>/handoff-<phase>.md` with what was done, what was inferred and the open questions |
 | Dispatch | The coordinator's message to a subagent: TASK, ID, LOAD, APPROVED, QUESTIONS, CONSTRAINTS |
@@ -553,6 +621,10 @@ For "where each symptom gets fixed" in the configuration, see `ADOPTION.md` §4.
 | Capability / plan | Group of stories that share screen, actor and data. File `.qa/<domain>/<capability>.md`, no Gherkin |
 | Story | What a `.feature` covers: folder = domain, file = story |
 | Scenario ID | `@<PREFIX>-<NN>`, stable. An ID uploaded to a tracker or test manager is retired |
+| Route | How a scenario is covered: `automate`, `manual-agent` or `manual-human`. You decide it; it does not change the tag |
+| Driver | The tool the agent uses to open and use the app: a browser or device MCP, a CLI or an HTTP client |
+| Evidence | Capture or response saved to a file that shows what was observed in a `Then` |
+| Execution report | Versioned record of a manual run. `draft` until you approve it |
 | Slice | The minimal subset of tests that is run (the dispatch IDs), never the whole suite by default |
 | Approach | What the implementor proposes before writing code |
 | Heal | Minimal patch for an approved `test-defect`. It never changes the scenario |

@@ -44,6 +44,8 @@ Run the smallest slice. Not the whole suite.
    No → `system-defect`. Done.
    Yes, and it still fails → `test-defect` (wait, timing, iframe, dirty state).
 
+**To answer 3, look at the app.** If `.qa/integrations/device.md` has a verified driver for that surface, walk the scenario by hand up to the `Then` and save a capture in CONFIG's evidence folder. It works by hand and the test fails → `test-defect`. It also fails by hand → `system-defect`. It is the evidence that best separates one class from the other: use it before leaving an `undetermined`. Follow the profile's usage rules; it is not needed for an API failure that a request already reproduces.
+
 Never answer 3 by rewriting 1.
 
 In doubt between system and test → don't choose heal: class `undetermined`, action `human-decides`.

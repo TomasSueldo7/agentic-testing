@@ -5,17 +5,19 @@ Agentic testing flow with **a human in the loop**. The human talks only to the *
 ```
 Human  ←→  Coordinator (main session, skill qa-orchestrate)
                   │
-   ┌──────────────┼──────────────┬──────────────┬──────────────┐
-   ▼              ▼              ▼              ▼              ▼
-Explorer     Implementor     Reviewer      Diagnostic     Documenter (optional)
-navigate-reqs  test-codegen   test-review   test-diagnose  qa-document
+   ┌──────────────┼─────────────┬────────────────┬───────────────┬──────────────┐
+   ▼              ▼             ▼                ▼               ▼              ▼
+Explorer     Implementor    Reviewer         Tester         Diagnostic     Documenter (optional)
+navigate-reqs  test-codegen  test-review  manual-execution  test-diagnose  qa-document
 test-planning
                   ▲
                   └── heal ONLY after an approved diagnosis
 ```
 
-- **Pipeline:** analysis → Gherkin plan → code → review, with a human gate between each phase.
-- **Alternative flows** (never automatic): maintenance (diagnosis → heal), batch regression (group failures by cause), epic attack plan (on request only), external documentation (optional).
+- **Pipeline:** analysis → Gherkin plan → code → review, with a human gate between each phase. Automating is the default path.
+- **Manual execution by the agent:** whatever can't be automated, or you'd rather not automate, `qa-tester` runs on the real app (browser, emulator, device or API), with evidence and a report.
+- **Any tool:** the pipeline asks for capabilities, not brands. The setup connects the device driver and the test manager the team uses.
+- **Alternative flows** (never automatic): maintenance (diagnosis → heal), batch regression (group failures by cause), epic attack plan (on request only), manual execution on request, external documentation (optional).
 - **Setup:** `project-setup` detects the repo and interviews the team; every decision is recorded with its owner.
 
 This version combines the best of the two previous generations (the codegen catalog and the setup from the July lineage, and the orchestrated architecture from September) with lessons learned on a real project (Maestro + Playwright, Jira, dozens of domains).
@@ -26,10 +28,10 @@ This version combines the best of the two previous generations (the codegen cata
 en/
   claude/.claude/        → for Claude Code (copy to the repo root)
     CLAUDE.md
-    agents/   qa-explorer, qa-implementor, qa-reviewer, qa-diagnostic, qa-documenter
+    agents/   qa-explorer, qa-implementor, qa-reviewer, qa-tester, qa-diagnostic, qa-documenter
     skills/   qa-orchestrate, project-setup, navigate-reqs, test-planning,
-              test-codegen, test-review, test-diagnose, qa-document
-  cursor/.cursor/        → for Cursor (generated from claude/ with build-cursor.sh)
+              test-codegen, test-review, manual-execution, test-diagnose, qa-document
+  cursor/.cursor/        → for Cursor (generated from the same source)
     agents/  rules/agentic-testing.mdc  skills/
   README.md  ADOPTION.md  USAGE-GUIDE.md  interactive-guide.html
 ```
@@ -50,9 +52,10 @@ The `.qa/` template is not copied by hand: `project-setup` generates it from `sk
 | Phase | Who | Skill | Gate |
 |---|---|---|---|
 | 1. Analysis | Explorer | `navigate-reqs` | Approve the analysis or answer gaps |
-| 2. Gherkin plan | Explorer | `test-planning` | Approve scenarios and automation tags |
+| 2. Gherkin plan | Explorer | `test-planning` | Approve scenarios, automation tags and the route of each one |
 | 3. Code | Implementor | `test-codegen` | Approve the approach and then the diff |
 | 4. Review | Reviewer | `test-review` | Accept findings or request fixes |
+| 5. Manual execution (only scenarios with a manual route) | Tester | `manual-execution` | Approve results by looking at the evidence |
 
 | Alternative flow | Who | Skill | Gate |
 |---|---|---|---|
@@ -74,6 +77,7 @@ The goal is for each agent to load **only** the files its task needs, and for th
   CONFIG.md              current configuration (current state only)
   DECISIONS.md           decision log with owner (append-only)
   conventions/           house rules for codegen
+  integrations/          how devices and the test manager are used here
   <domain>/
     INDEX.md             capabilities (plans), ID prefixes and next number, reference docs
     CONTEXT.md           current business context (loaded by analysis and plan, nobody else)
@@ -81,6 +85,7 @@ The goal is for each agent to load **only** the files its task needs, and for th
     <capability>.md      plan: traceability ID → issue → .feature
     <capability>-e2e.md  domain E2E
     attack-plan.md       only if requested
+    executions/          manual execution reports, one per run
   .tmp/<ID>/             analysis, gaps, handoffs, exports (gitignored)
 ```
 
@@ -99,7 +104,7 @@ The goal is for each agent to load **only** the files its task needs, and for th
 
 ### 4. Documenting externally is optional and decided by the team
 
-Each team has its own way of documenting (comments, subtasks with their own naming, separate validation issues, Xray, Zephyr, TestRail, wiki) and will keep adjusting it. That is why there are no hardcoded subtasks: the team declares in CONFIG what it documents, where and when it is offered, and the optional `qa-documenter` agent executes it in two steps (preview + OK).
+Each team has its own way of documenting (comments, subtasks with their own naming, separate validation issues, a test manager, wiki) and will keep adjusting it. That is why there are no hardcoded subtasks: the team declares in CONFIG what it documents, where and when it is offered, and the optional `qa-documenter` agent executes it in two steps (preview + OK).
 
 ### 5. Codegen in three layers
 
@@ -125,6 +130,18 @@ Naming, folders, selectors, data policy, comments, environments, what gets docum
 
 The pipeline works issue by issue. Grouping a whole epic into batches is useful, but only when the human asks for it.
 
+### 9. The tag says whether it can be automated; the route, what will be done
+
+`@auto-candidate` / `@possible-auto` / `@manual` describe the scenario. The **route** (`automate`, `manual-agent`, `manual-human`) is a team decision made at GATE_PLAN, and it lives in the plan. They are separate so that running something by hand today doesn't erase that it can be automated tomorrow.
+
+### 10. No evidence, no `pass`
+
+`qa-tester` drives the app like a human and saves a capture of each `Then`. A failure is repeated from a clean state before it is reported. The human approves the results by looking at the evidence, and only an approved report is published.
+
+### 11. Tools are connected by capabilities
+
+No skill knows how a particular test manager or driver works. `.qa/integrations/` stores, for each capability (create a case, report a result, capture to a file), the tool, command, endpoint or file this team uses. Whatever the tool does not offer has a defined alternative, and the report always stays in the repo.
+
 ## Getting started
 
 In a repo with the package copied:
@@ -135,7 +152,9 @@ Analyze PROJ-123 and follow the agentic testing flow.   → qa-orchestrate
 AB-04 broke. Diagnose it; do not heal until I choose the class.
 Group the failures of this run by cause: <path to the report>.
 Build an attack plan for epic PROJ-10.
-Document the scenarios of PROJ-123 in Xray.
+Run AB-01 by hand on the emulator.                      → qa-tester
+Run the manual regression of checkout and report the execution.
+Connect the test manager.                               → project-setup
 ```
 
 See `ADOPTION.md` for step-by-step installation and [`USAGE-GUIDE.md`](USAGE-GUIDE.md) for day-to-day use: flow diagrams, what each step checks, reviewer rules, defect classes and what to do when something goes wrong. For a visual walkthrough, open [`interactive-guide.html`](interactive-guide.html) in a browser: a clickable pipeline map, one issue step by step and the tree for classifying a red test.

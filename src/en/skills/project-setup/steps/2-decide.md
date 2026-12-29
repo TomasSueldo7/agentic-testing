@@ -56,6 +56,16 @@ About `data` and `comments`: they are team policies. Show the stub's example as 
 - Can this environment (the agent's) run tests? With what preconditions (VPN, device, seed)?
 - Is the slice run in codegen and in review? (Proposal: yes, if the environment can.)
 
+**Manual execution with devices.** Explain it before asking: whatever is not automated can be run by the agent on the real app, with evidence. It needs one driver per surface.
+
+- Which surfaces can the agent drive, and with which tool? Show what was detected and the options in `references/connect-tools.md`. "None" is valid: those scenarios go to a checklist for a human.
+- On which browser, emulator or device? If more than one is connected, the human picks.
+- In which environments can it run? Production is always excluded.
+- With which test accounts, and which variable or local file do they come from?
+- Which actions need prior OK (payments, sending to third parties, deletions)?
+- Default route for what can be automated (proposal: `automate`).
+- Where does the evidence go? (Proposal: `.qa/.tmp/<ID>/evidence/`, outside git; the report is versioned. If there is no test manager and the team needs to keep the captures, let them choose a stable folder.)
+
 ## Block 7 — Automation and IDs
 
 - Tag scheme: show the tags already used in the repo's `.feature` files and map each one to a role of CONFIG → "Gherkin tags" (traceability, scenario ID, plan, type, scope, automation, team tags). Roles the team does not want are marked "no".
@@ -74,6 +84,8 @@ Does the team want to document anything outside the repo?
 - When is it offered? (when closing a gate, only on request)
 If you do not know yet, we leave it empty: the agent will not offer anything and it can be defined later.
 ```
+
+**Test manager.** Ask which one the team uses, if any, and connect it with `references/connect-tools.md`: any of them works. Offer to leave it for later: it is connected at the first publication, and meanwhile executions stay in `.qa/<domain>/executions/`.
 
 If the team declares any destination, the `qa-documenter` agent is installed in Step 3; if not, it is installed anyway but with no active destinations.
 

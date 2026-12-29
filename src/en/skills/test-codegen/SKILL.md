@@ -20,7 +20,7 @@ Before writing code, inspect the repo and draft:
 - Files to create or edit
 - Page / screen objects and helpers to reuse
 - Data strategy
-- IDs to implement and those left out (`@manual`, or `@possible-auto` without the data prepared)
+- IDs to implement (route `automate`) and those left out (manual route, `@manual`, or `@possible-auto` without the data prepared)
 
 If the dispatch does not carry `DIRECT: yes`, write this in the handoff and stop.
 
@@ -46,12 +46,14 @@ If CONFIG says `gherkin-only`, stop: there is no code to generate.
 
 ## Step 2 — Inventory
 
-Map each `@auto-candidate` scenario (and authorized `@possible-auto`):
+Map each scenario in the dispatch with route `automate` (`@auto-candidate`, and authorized `@possible-auto`):
 
 | ID | .feature path | Proposed test path | Page / screen | Data |
 |---|---|---|---|---|
 
 First check whether code already exists for that screen or endpoint (`grep` for the screen name, the endpoint or the ID prefix). Do not create a twin page object.
+
+**Selectors from the real app.** If `.qa/integrations/device.md` has a verified driver for the surface, open the screen and read the selectors from the accessibility tree instead of guessing them. Follow its usage rules. If a report in `.qa/<domain>/executions/` or its handoff already noted them, start from there. Without a driver, take them from the product code or the existing tests, and note in the approach the ones you could not confirm.
 
 ## Step 3 — Implement
 
@@ -65,10 +67,10 @@ Rules:
 4. No `sleep` / `wait(2000)` / `delay`. Wait for conditions.
 5. No secrets or real personal data.
 6. The scenario ID (`AB-01`) goes in the test title or a tag: that is what makes it findable by grep.
-7. Do not implement `@manual` scenarios.
+7. Do not implement `@manual` scenarios or scenarios with a manual route.
 8. Do not "complete" the feature with extra cases.
 
-If a Gherkin step cannot be implemented with what exists (the screen does not exist, there is no way to prepare the data), do not reinterpret it. Ask.
+If a Gherkin step cannot be implemented with what exists (the screen does not exist, there is no way to prepare the data), do not reinterpret it. Ask. If the reason is that automating it is not viable, say so in the handoff (`not viable: <why>`): the human can move it to a manual route.
 
 ## Step 4 — Verify the slice
 

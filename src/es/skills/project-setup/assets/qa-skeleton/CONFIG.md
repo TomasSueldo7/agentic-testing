@@ -92,6 +92,18 @@ Vacío si el equipo no parte una feature en varios tickets por capa.
 | Correr el recorte en codegen | sí | |
 | Correr el recorte en review | sí | |
 
+## Ejecución manual y dispositivos
+
+Lo que no se automatiza lo ejecuta `qa-tester` en la app real, o una persona con checklist. Herramienta, ambientes, cuentas y reglas: `.qa/integrations/device.md`.
+
+| Campo | Valor | Decisión |
+|---|---|---|
+| ¿El agente puede ejecutar escenarios en la app? | TODO (sí / no) | |
+| Superficies con driver | TODO (ej. `web: playwright`, `mobile: maestro`) | |
+| Vía por defecto de lo automatizable | automatizar (`automatizar` / `manual-agente` / `manual-persona`) | |
+| Evidencia | `.qa/.tmp/<ID>/evidence/` | |
+| Informe de ejecución | `.qa/<dominio>/executions/<AAAA-MM-DD>-<slug>.md` | |
+
 ## Convenciones de código (codegen)
 
 | Campo | Valor | Decisión |
@@ -135,7 +147,9 @@ Si el repo ya usa otras formas de tag, mapea cada rol acá: esta tabla gana sobr
 |---|---|
 | `@auto-candidate` | Determinístico con los datos y el entorno actuales |
 | `@possible-auto` | Determinístico si se prepara el dato o el mock. No asumir manual |
-| `@manual` | Hardware, permisos nativos o precondiciones no simulables |
+| `@manual` | No automatizable: hardware, permisos nativos o precondiciones no simulables. Puede ejecutarlo el agente si el driver llega |
+
+El tag dice si **se puede** automatizar. Cómo se cubre en la práctica es la **vía**, columna del plan: `automatizar` / `manual-agente` / `manual-persona`.
 
 Look & Feel ("se ve como el diseño") **no genera escenario**.
 
@@ -157,6 +171,13 @@ Look & Feel ("se ve como el diseño") **no genera escenario**.
 
 Nunca cambiar un `.feature` para poner verde un `defecto-sistema`.
 
+## Test manager (opcional)
+
+| Campo | Valor | Decisión |
+|---|---|---|
+| Herramienta | none | |
+| Perfil | `.qa/integrations/test-manager.md` (existe solo si está conectado) | |
+
 ## Documentación externa (opcional)
 
 Qué documenta el equipo, dónde y cuándo se ofrece. Vacío = el agente no ofrece nada salvo que la persona lo pida. Cada escritura pide OK explícito en el momento.
@@ -164,7 +185,9 @@ Qué documenta el equipo, dónde y cuándo se ofrece. Vacío = el agente no ofre
 | Qué | Destino | Acción | Cuándo ofrecerlo | Activo | Decisión |
 |---|---|---|---|---|---|
 <!-- | Análisis | jira | comentario en el issue | al cerrar GATE_ANALYSIS | sí | D-005 | -->
-<!-- | Escenarios | xray | casos de prueba desde los .feature | al cerrar GATE_PLAN | no | | -->
+<!-- | Escenarios | test manager | caso de prueba | al cerrar GATE_PLAN | no | | -->
+<!-- | Ejecución manual | test manager | ejecución de prueba | al cerrar GATE_EXECUTION | sí | | -->
+<!-- | Corrida automatizada | test manager | ejecución de prueba | al cerrar GATE_REVIEW | no | | -->
 <!-- | Resultado de corrida | confluence | página por regresión | a pedido | sí | | -->
 
 Acciones posibles: `comentario`, `subtarea:<nombre>`, `issue vinculado`, `campo:<nombre>`, `caso de prueba`, `ejecución de prueba`, `página`, `archivo:<ruta>`.

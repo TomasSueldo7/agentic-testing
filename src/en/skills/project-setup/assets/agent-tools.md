@@ -6,11 +6,12 @@ Applies to Claude Code only. A subagent with `tools:` in the frontmatter sees on
 
 | Agent | External tools |
 |---|---|
-| `qa-explorer` | Only **read** of the tracker and the active sources |
-| `qa-implementor` | None |
+| `qa-explorer` | Only **read** of the tracker and the active sources, and the device driver to see the current screen |
+| `qa-implementor` | The device driver, to read real selectors |
+| `qa-tester` | The device driver. Never write tools for a tracker or test manager |
 | `qa-reviewer` | None (reads the repo artifacts) |
-| `qa-diagnostic` | None; if CONFIG → Tracker allows it (setup Block 2), tracker read access to look for open bugs |
-| `qa-documenter` | Read and write **only** for the active "External documentation" destinations |
+| `qa-diagnostic` | The device driver, to reproduce by hand; if CONFIG → Tracker allows it (setup Block 2), also tracker read access to look for open bugs |
+| `qa-documenter` | Read and write **only** for the active "External documentation" destinations and the test manager. `Bash` only if the access is through a CLI or API |
 | Coordinator (main session) | All tools in the environment; writes only with explicit OK |
 
 ## Operations each one needs
@@ -25,12 +26,19 @@ Applies to Claude Code only. A subagent with `tools:` in the frontmatter sees on
 | Resolve site / user | explorer, documenter | `getAccessibleAtlassianResources`, `atlassianUserInfo` |
 | Comment / create / edit issue | documenter | `addCommentToJiraIssue`, `createJiraIssue`, `editJiraIssue` |
 | Create / edit page | documenter | `createConfluencePage`, `updateConfluencePage` |
-| Test manager | documenter | Whatever the team's MCP or CLI exposes (Xray, Zephyr, TestRail) |
+| Test manager | documenter | The ones in the capabilities table of `.qa/integrations/test-manager.md` |
+| Drive the app | tester, explorer, implementor, diagnostic | Whole server: `mcp__<server>__*` |
 
 ## Example `tools:` line (Jira + Confluence with the Atlassian MCP)
 
 ```yaml
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, mcp__<server>__getAccessibleAtlassianResources, mcp__<server>__getJiraIssue, mcp__<server>__searchJiraIssuesUsingJql, mcp__<server>__getJiraIssueRemoteIssueLinks, mcp__<server>__searchConfluenceUsingCql, mcp__<server>__getConfluencePage
 ```
+
+## Device drivers
+
+The whole server is added (`mcp__playwright__*`), not tool by tool. The agents come with the usual names (`playwright`, `maestro`, `appium-mcp`, `mobile-mcp`): an entry for a server that is not connected is ignored. If the team registered the server under another name, or uses another driver, change it in the four agents.
+
+If a subagent says it has no tools to drive the app, the cause is almost always this line, not the MCP.
 
 If the team declared no tracker or sources, the explorer gets no MCP tools: it works with pasted text and local files.

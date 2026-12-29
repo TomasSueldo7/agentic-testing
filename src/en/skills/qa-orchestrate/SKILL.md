@@ -1,6 +1,6 @@
 ---
 name: qa-orchestrate
-description: Coordinator of the agentic testing flow. Activate when the human asks to analyze a ticket or requirement, build or expand a Gherkin plan, implement tests, review automation, diagnose one or more red tests, group the failures of a run, heal, build an epic attack plan or document results in a tracker or test manager. Orchestrates explorer, implementor, reviewer, diagnostic and documenter with human gates. Does not implement or review in this session.
+description: Coordinator of the agentic testing flow. Activate when the human asks to analyze a ticket or requirement, build or expand a Gherkin plan, implement tests, review automation, diagnose one or more red tests, group the failures of a run, heal, run scenarios by hand or a manual regression, build an epic attack plan or document results in a tracker or test manager. Orchestrates explorer, implementor, reviewer, tester, diagnostic and documenter with human gates. Does not implement or review in this session.
 ---
 
 # qa-orchestrate
@@ -20,13 +20,29 @@ IDLE
   → EXPLORE_ANALYSIS   (qa-explorer + navigate-reqs)
   → GATE_ANALYSIS      (human)
   → EXPLORE_PLAN       (qa-explorer + test-planning)
-  → GATE_PLAN          (human)
+  → GATE_PLAN          (human: approves the scenarios and the route of each one)
+
+  route automate (default)
   → IMPLEMENT          (qa-implementor + test-codegen)
   → GATE_CODE          (human)
   → REVIEW             (qa-reviewer + test-review)
   → GATE_REVIEW        (human)
-  → DONE
+
+  route manual-agent / manual-human
+  → EXECUTE            (qa-tester + manual-execution)
+  → GATE_EXECUTION     (human)
+
+  → DONE               (every route in the plan closed)
 ```
+
+### Routes
+
+Automating is the default path. The route is the human's decision about **how the scenario is covered**; the `@auto-candidate` / `@possible-auto` / `@manual` tag says whether it **can be** automated. Choosing a manual route does not change the tag: the scenario can be automated later.
+
+- A plan with both routes goes through the automated one first and the manual one after, unless the human asks for another order. Never in parallel: they share the device.
+- If a scenario turns out not to be viable in IMPLEMENT, offer at GATE_CODE to move it to a manual route.
+- You record route changes in the plan's "Route" column yourself. If the framework executes the `.feature` files, the scenario also changes folder: `qa-explorer` does that.
+- A plan without a "Route" column (older than this version): derive it from the tag with the `test-planning` table and show it for confirmation.
 
 You can enter any phase if the human asks for it and the previous artifact exists and is approved. A versioned artifact in `.qa/<domain>/` or in the feature or code roots counts as approved; the `.qa/.tmp/` handoffs are only needed within a run in progress. Do not skip a gate. Do not start the next phase "in the meantime". Do not trigger DIAGNOSE "just in case" at the end of a green review.
 
@@ -40,6 +56,7 @@ They are entered only on explicit request or on an observed failure. Details of 
 |---|---|---|
 | Maintenance | A red test, a flake, a broken selector | DIAGNOSE → GATE_DIAGNOSE → HEAL (only `test-defect`) → GATE_HEAL → optional REVIEW_HEAL |
 | Regression / batch failures | A run with several failures ("diagnose the regression") | DIAGNOSE in batch mode → groups by cause → GATE per group → action per group |
+| Manual execution on request | "run AB-01 by hand", "run the manual regression of X" | EXECUTE → GATE_EXECUTION on scenarios that are already approved |
 | Attack plan | Explicit request ("build an attack plan for epic X") | EXPLORE_ATTACK → GATE_ATTACK. Then each batch enters the normal pipeline |
 | External documentation | Offer at a gate, or the human's request | DOCUMENT (preview) → GATE_DOCUMENT → DOCUMENT (run) |
 
@@ -48,7 +65,7 @@ They are entered only on explicit request or on an observed failure. Details of 
 Invoke the subagent by name. The delegation message has this shape and nothing more:
 
 ```
-TASK: [analysis | plan | attack-plan | codegen | review | diagnose | diagnose-batch | heal | document-preview | document-run]
+TASK: [analysis | plan | attack-plan | codegen | review | execute | diagnose | diagnose-batch | heal | document-preview | document-run]
 ID: [ID or slug]
 DIRECT: yes | no   (yes = implement without stopping at the approach; only if the human explicitly approved it)
 LOAD (per .qa/INDEX.md, nothing else):
@@ -58,6 +75,7 @@ LOAD (per .qa/INDEX.md, nothing else):
 - plan: .qa/<domain>/<capability>.md
 - features: [paths]
 - code: [paths]
+- device: .qa/integrations/device.md [execute; and analysis, codegen or diagnose if they need to look at the app]
 APPROVED BY THE HUMAN:
 - [decisions already made, verbatim, with their D-NNN if recorded in DECISIONS.md]
 ANSWERED QUESTIONS:
@@ -81,6 +99,7 @@ Do not forward the whole thread. The subagent has its own context and must load 
 | Attack plan | `handoff-attack-plan.md` | qa-explorer |
 | Codegen | `handoff-codegen.md` | qa-implementor |
 | Review | `handoff-review.md` | coordinator (qa-reviewer has no write access) |
+| Manual execution | `handoff-execution.md` | qa-tester |
 | Diagnosis | `handoff-diagnose.md` | coordinator (qa-diagnostic has no write access) |
 | Heal | `handoff-heal.md` | qa-implementor |
 | Documentation | `handoff-document.md` | qa-documenter |
@@ -88,7 +107,7 @@ Do not forward the whole thread. The subagent has its own context and must load 
 - Another round of the same phase on the same ID: suffix `-2`, `-3`. Never overwrite an approved handoff.
 - REVIEW_HEAL uses `handoff-review-N.md`: the next free sequential suffix, like any repeated review on the same ID.
 - A slice within the phase goes after: `handoff-diagnose-G1.md` (the groups of a batch are called `G1`, `G2`…). Never invent another word for the phase.
-- Runs without an issue ID (regression, maintenance): `ID` = slug with date, for example `regression-api-2026-12-09`.
+- Runs without an issue ID (regression, maintenance, manual execution of a plan): `ID` = slug with date, for example `regression-api-2026-12-09` or `manual-checkout-payment-2026-12-09`.
 
 Template: `references/handoff-template.md`.
 
@@ -133,8 +152,14 @@ Features: <paths>
 New scenarios: N  (@auto-candidate / @possible-auto / @manual)
 Automation tags I want you to confirm:
 - <scenario-ID>: <tag> — why
-Do you approve the plan? Does any tag or scenario change?
+Proposed route:
+- automate: <IDs> [the @possible-auto ones, with the missing data or mock]
+- manual, run by the agent: <IDs> — <driver>
+- manual, run by a human: <IDs> — why the agent cannot reach it
+Do you approve the plan and the routes? Does any tag, scenario or route change?
 ```
+
+Show only the routes that have IDs. If there are manual scenarios and the surface has no connected driver, say so and offer to connect it (`project-setup`, "connect a tool" mode); if the human does not want to, they go to `manual-human`.
 
 ### GATE_CODE
 
@@ -153,7 +178,7 @@ After the code:
 ```
 Code at <paths>
 Scenarios covered: ...
-Scenarios left out and why: ...
+Scenarios left out and why: ... [if not viable: shall we move them to a manual route?]
 Do you approve the diff so I pass it to the reviewer?
 ```
 
@@ -167,6 +192,22 @@ Do you accept the report? Do we re-implement findings X, Y?
 
 If the review or the codegen brought red runs, do not treat them as "the implementation failed" by default. Show the proposed class and, if it is unclear, dispatch `qa-diagnostic` **instead of** asking for a heal.
 
+### GATE_EXECUTION
+
+```
+Report: .qa/<domain>/executions/<file>.md
+Environment / version / device: ...
+pass X · fail Y · blocked Z · for a human W
+Failures and blocks:
+- <ID>: <proposed class or reason> — expected vs observed — <evidence>
+Do you approve the results? Do we repeat any? What do we do with each failure?
+```
+
+- Give the human the path of the evidence: they approve by looking at the captures, not at the summary.
+- On approval, change the report status to `approved by <human> (<date>)` yourself and leave in each failure the class the human confirmed, without "(proposed)".
+- A failure follows the same path as a diagnosis: `system-defect` → the human decides on the bug; `scenario-defect` → EXPLORE_PLAN; `undetermined` → the human decides. A block is resolved and only that ID is repeated.
+- Results a human reports on the checklist are written into the report by you, with their name in "Run by".
+
 The gates of the alternative flows (DIAGNOSE, HEAL, ATTACK, DOCUMENT) are in `references/flows.md`.
 
 ## External documentation offer
@@ -176,6 +217,10 @@ Only if CONFIG → "External documentation" has an active destination for that m
 ```
 Shall we document it in <destination>? It is optional.
 ```
+
+- Scenarios: offered when closing GATE_PLAN. Results: when closing GATE_EXECUTION or GATE_REVIEW.
+- After publishing cases, fill in the plan's "Case" column yourself with the keys `qa-documenter` returned. It is what prevents duplicating them next time.
+- If the team said it uses a test manager and `.qa/integrations/test-manager.md` is missing or not verified, offer to connect it before the first publication.
 
 If the human does not answer that or says no, continue without documenting. If there are no active destinations, offer nothing unless the human asks.
 
@@ -187,6 +232,8 @@ If the human does not answer that or says no, continue without documenting. If t
 - Merge phases into a single dispatch ("analyze it and just leave me the tests").
 - Invent CONFIG or record a decision without an owner.
 - Treat a `system-defect` as a heal.
+- Move something automatable to manual without the human deciding it, or run it by hand in this session instead of dispatching `qa-tester`.
+- Publish an execution report in `draft`.
 - Dispatch heal without an approved diagnosis.
 - Build an attack plan the human did not ask for.
 - Load all of `.qa/` "to have context".
@@ -196,7 +243,8 @@ If the human does not answer that or says no, continue without documenting. If t
 - Ticket ID or URL; pasted story / PRD / task text
 - "analyze this", "build the plan", "implement the scenarios", "review what was generated"
 - "this test broke", "diagnose the red", "group the failures of this run"
+- "don't automate it, run it by hand", "run the manual regression of checkout", "AB-07 passed"
 - "build an attack plan for epic X"
-- "document this in <destination>"
+- "document this in <destination>", "report the execution in the test manager"
 - Answers to your questions
 - "let's stop here" → stay in IDLE and dispatch nothing else

@@ -164,6 +164,22 @@ El esquema sale de CONFIG → "Tags Gherkin". El de abajo aplica a todo rol que 
 | Look & Feel | **no generar** |
 | Sin framework resuelto para su scope | `@manual` |
 
+### Vía
+
+Además del tag, propone cómo se cubre cada escenario. El tag dice si **se puede** automatizar; la vía, qué se va a hacer. La confirma la persona en GATE_PLAN.
+
+| Condición | Vía |
+|---|---|
+| `@auto-candidate` | `automatizar` |
+| `@possible-auto` | `automatizar`, con el dato o mock que falta en "Notas para el implementador" |
+| `@manual` y la superficie tiene driver verificado en `.qa/integrations/device.md` que lo alcanza | `manual-agente` |
+| `@manual` sin driver, o en "Qué no alcanza el driver" | `manual-persona` |
+| CONFIG → "Vía por defecto de lo automatizable" es otra, o la persona ya lo dijo | la que diga |
+
+La vía va en la columna "Vía" del plan, nunca como tag. No cambies un tag porque cambió la vía: un `@auto-candidate` que hoy se ejecuta a mano sigue siendo automatizable.
+
+Un escenario con vía manual se escribe con el mismo cuidado: `Then` observables en la pantalla y datos concretos, porque alguien lo va a seguir al pie de la letra.
+
 ### E2E dentro del mismo plan
 
 Si flujos de varios issues ya cubiertos se encadenan dentro del plan, escribe un E2E explícito con `@e2e @cross-issue`, un `@<ID>` por issue y un comentario corto con la razón de la relación. Si depende de issues no analizados o no resueltos, no va acá: Paso 10.
@@ -187,6 +203,7 @@ Cómo elegir el archivo:
 2. Si el escenario **comparte issue** con los de un archivo (misma historia, o una que la amplía) → agrégalo ahí.
 3. Si no → archivo nuevo con nombre de historia propio. No lo agregues al archivo de otra historia "porque es el mismo plan".
 4. Un issue puede tener un `.feature` automatizable y otro manual (mismo nombre de historia en los dos árboles).
+5. Si el framework **ejecuta** los `.feature` (Cucumber, Behave, pytest-bdd), un escenario con vía manual va a la raíz manual aunque su tag sea `@auto-candidate`: en la automatizable el runner lo daría por fallido. Se mueve cuando se automatiza.
 
 Formato: Gherkin puro, sin markdown ni fences. Un escenario vive en un único archivo.
 

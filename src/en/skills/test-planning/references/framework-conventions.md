@@ -30,7 +30,7 @@ The `.feature` is the specification; the code is the implementation. `test-codeg
 
 - The `.yaml` flow doesn't replicate every tag from the `.feature`. Usually: the scenario ID, the issue IDs and the suite tags (`smoke`, `regression`). Whatever CONFIG → Tags says wins.
 - That's why the `.feature`'s `@smoke` / `@regression` defines which suite the flow ends up in: choose them carefully.
-- Steps that depend on real hardware (GPS, camera, airplane mode from outside the app) → consider `@possible-auto` or `@manual`.
+- Steps that depend on real hardware (GPS, camera, airplane mode from outside the app) → consider `@possible-auto` or `@manual`. The agent can run a `@manual` one if the driver reaches it ("Route" column of the plan).
 
 ---
 
