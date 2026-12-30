@@ -17,6 +17,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, sep } from 'node:path';
 import { AUTHOR, LICENSE, LICENSE_TEXT, ORIGIN, REPO_URL, ROOT, SITE_URL, VERSION } from './meta.mjs';
+import { GUIDE_HTML, guideHtml } from './guide.mjs';
 import { zip } from './zip.mjs';
 
 const MARKETPLACE = 'agentic-testing';
@@ -121,7 +122,9 @@ function read(lang) {
   const rules = `<!-- agentic-testing:start v${VERSION} -->\n${readFileSync(join(src, 'rules.md'), 'utf8').replace(/\r\n/g, '\n').trim()}\n<!-- agentic-testing:end -->\n`;
   const skills = load(join(src, 'skills'));
   skills.set('project-setup/assets/rules.md', Buffer.from(rules));
-  return { rules, skills, agents: load(join(src, 'agents')), docs: load(join(src, 'docs')), readme: load(join(src, 'plugin')) };
+  const docs = load(join(src, 'docs'));
+  docs.set(GUIDE_HTML[lang], guideHtml(lang, SITE_URL ?? ''));
+  return { rules, skills, agents: load(join(src, 'agents')), docs, readme: load(join(src, 'plugin')) };
 }
 
 /** Variante para copiar al repo. */

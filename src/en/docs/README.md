@@ -156,4 +156,4 @@ Run the manual regression of checkout and report the execution.
 Connect the test manager.                               → project-setup
 ```
 
-See `ADOPTION.md` for step-by-step installation and [`USAGE-GUIDE.md`](USAGE-GUIDE.md) for day-to-day use: flow diagrams, what each step checks, reviewer rules, defect classes and what to do when something goes wrong. For a visual walkthrough, open [`interactive-guide.html`](interactive-guide.html) in a browser: a clickable pipeline map, one issue step by step and the tree for classifying a red test.
+See `ADOPTION.md` for step-by-step installation and [`USAGE-GUIDE.md`](USAGE-GUIDE.md) for day-to-day use: flow diagrams, what each step checks, reviewer rules, defect classes and what to do when something goes wrong. To practice how to use it, open `interactive-guide.html` in a browser: five example conversations where you reply.

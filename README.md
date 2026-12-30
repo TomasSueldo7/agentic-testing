@@ -21,7 +21,8 @@ Después, en el repo de tests: "Configura el proyecto para testing agéntico."
 
 | Ruta | Qué es |
 |---|---|
-| `src/<es\|en>/` | Fuente única: `rules.md`, `agents/`, `skills/`, `docs/`, `plugin/`. Los dos idiomas tienen los mismos archivos |
+| `src/<es\|en>/` | Fuente única: `rules.md`, `agents/`, `skills/`, `docs/`, `plugin/` y `guide.mjs`. Los dos idiomas tienen los mismos archivos |
+| `src/guide/page.html` | La página de la guía interactiva. Sus conversaciones están en `src/<es\|en>/guide.mjs` |
 | `plugins/agentic-testing-<es\|en>/` | **Generado y versionado.** Un plugin que sirve para las dos herramientas: comparten `skills/`; Claude Code usa `agents/` y Cursor, `cursor/agents/` |
 | `.claude-plugin/`, `.cursor-plugin/` | **Generado y versionado.** Los catálogos que hacen de este repo un marketplace |
 | `scripts/` | El build, sin dependencias |
@@ -42,7 +43,7 @@ npm run site:dev             # verlo en local mientras se edita
 npm run site                 # armarlo en site/.vitepress/dist y revisar enlaces
 ```
 
-- Para cambiar una página de la guía, edita `src/<es|en>/docs`. Qué sección va en cada página está en `site/pages.mjs`; la portada, en `site/.vitepress/theme/home-text.js`.
+- Para cambiar una página de la guía, edita `src/<es|en>/docs`. Qué sección va en cada página está en `site/pages.mjs`; la portada, en `site/.vitepress/theme/home-text.js`; la guía interactiva, en `src/<es|en>/guide.mjs`.
 - `.github/workflows/site.yml` lo publica en GitHub Pages con cada push a `main`. Hay que habilitarlo una vez: Settings → Pages → Source: GitHub Actions.
 - El usuario u organización y el nombre del repo se definen en un solo lugar: `"repository": "github:<dueño>/<repo>"` en `package.json`. De ahí salen el comando de instalación, el enlace al código y la dirección del sitio.
 

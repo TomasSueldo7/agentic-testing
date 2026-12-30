@@ -156,4 +156,4 @@ Corre la regresión manual de checkout y reporta la ejecución.
 Conecta el test manager.                                 → project-setup
 ```
 
-Ver `ADOPTION.md` para la instalación paso a paso y [`GUIA-DE-USO.md`](GUIA-DE-USO.md) para el uso diario: diagramas del flujo, qué verifica cada paso, reglas del revisor, clases de defecto y qué hacer si algo sale mal. Para recorrerlo de forma visual, abre [`guia-interactiva.html`](guia-interactiva.html) en el navegador: mapa clickeable del pipeline, un issue paso a paso y el árbol para clasificar un rojo.
+Ver `ADOPTION.md` para la instalación paso a paso y [`GUIA-DE-USO.md`](GUIA-DE-USO.md) para el uso diario: diagramas del flujo, qué verifica cada paso, reglas del revisor, clases de defecto y qué hacer si algo sale mal. Para practicar cómo se usa, abre `guia-interactiva.html` en el navegador: cinco conversaciones de ejemplo en las que tú respondes.

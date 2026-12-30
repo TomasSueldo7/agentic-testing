@@ -6,7 +6,7 @@ For the human (QA lead or QA) who brings this package into their project and use
 - **Principles and design decisions:** `README.md`.
 - **Pipeline behavior for the agent** (states, transitions, gates, recommendations it can make to you): `skills/qa-orchestrate/references/pipeline.md`.
 
-The diagrams are Mermaid: they render on GitHub and in the VS Code preview. Browsable version: `interactive-guide.html` (open it in a browser).
+The diagrams are Mermaid: they render on GitHub and in the VS Code preview. To practice how to use it, with example conversations: `interactive-guide.html` (open it in a browser).
 
 ---
 

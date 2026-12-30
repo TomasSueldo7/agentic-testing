@@ -44,7 +44,7 @@ export default {
     ],
     nextTitle: 'Después de instalar, dos frases',
     next: [['Una vez por proyecto', 'Configura el proyecto para testing agéntico.', 'guide/setup', 'Qué pregunta el setup'], ['Con cada ticket', 'Analiza PROJ-123 y sigue el flujo de testing agéntico.', 'guide/walkthrough', 'Un issue de punta a punta']],
-    map: ['guia-interactiva.html', 'Recorrer el flujo en la guía interactiva'],
+    map: ['guia-interactiva.html', 'Practicar con la guía interactiva'],
   },
   en: {
     title: ['From ticket to test.', 'You approve every step.'],
@@ -90,6 +90,6 @@ export default {
     ],
     nextTitle: 'After installing, two sentences',
     next: [['Once per project', 'Set up the project for agentic testing.', 'guide/setup', 'What the setup asks'], ['With each ticket', 'Analyze PROJ-123 and follow the agentic testing flow.', 'guide/walkthrough', 'One issue end to end']],
-    map: ['interactive-guide.html', 'Walk through the flow in the interactive guide'],
+    map: ['interactive-guide.html', 'Practice with the interactive guide'],
   },
 };

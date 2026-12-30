@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LICENSE_URL, ORIGIN, REPO_NAME, ROOT, VERSION } from '../scripts/meta.mjs';
+import { guideHtml } from '../scripts/guide.mjs';
 import { DOCS, GROUPS, GUIDE_HTML, LANGS, prefix } from './pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -63,11 +64,11 @@ function links(text, lang, doc) {
   const at = (slug, hash = '') => `${prefix(lang)}guide/${slug}${hash}`;
   const title = (slug) => PAGES.find((p) => p.slug === slug).title[lang];
   const to = (slug) => `[${title(slug)}](${at(slug)})`;
-  const guideHtml = `[${{ es: 'guía interactiva', en: 'interactive guide' }[lang]}](/${GUIDE_HTML[lang]}){target="_self"}`;
+  const guideLink = `[${{ es: 'guía interactiva', en: 'interactive guide' }[lang]}](/${GUIDE_HTML[lang]}){target="_self"}`;
   let t = text
     .replace(/`ADOPTION\.md` §(\d)/g, (_, n) => to(pageOf('adoption', Number(n) - 1).slug))
     .replace(/`ADOPTION\.md`/g, to('install'))
-    .replace(/\[`(?:guia-interactiva|interactive-guide)\.html`\]\([^)]*\)/g, guideHtml)
+    .replace(/`(?:guia-interactiva|interactive-guide)\.html`/g, guideLink)
     .replace(/\[`(?:GUIA-DE-USO|USAGE-GUIDE)\.md`\]\([^)]*\)/g, to('overview'))
     .replace(/`agentic-testing-(es|en)-<[^>]+>-(plugin|copy)\.zip`/g, (_, l, k) => `[\`agentic-testing-${l}-${VERSION}-${k}.zip\`](${prefix(lang)}downloads)`);
   if (doc === 'guide') {
@@ -179,7 +180,7 @@ for (const lang of LANGS) {
   write(`${base}downloads.md`, downloads(lang));
   write(`${base}changelog.md`, changelog(lang));
   for (const p of PAGES) write(`${base}guide/${p.slug}.md`, page(p, lang));
-  write(`public/${GUIDE_HTML[lang]}`, readFileSync(join(ROOT, 'src', lang, 'docs', GUIDE_HTML[lang])));
+  write(`public/${GUIDE_HTML[lang]}`, guideHtml(lang, ''));
 }
 for (const f of [...zips, 'SHA256SUMS.txt']) cpSync(join(RELEASE, f), join(OUT, 'public', 'downloads', f));
 cpSync(join(HERE, 'public'), join(OUT, 'public'), { recursive: true });

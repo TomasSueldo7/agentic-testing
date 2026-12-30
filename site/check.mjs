@@ -15,8 +15,15 @@ const bad = [];
 const resolve = (path) => [path, `${path}.html`, `${path.replace(/\/$/, '')}/index.html`.replace(/^\//, '')].find((f) => f && files.includes(f) && /\.\w+$/.test(f));
 let checked = 0;
 for (const f of html) {
-  // La guía interactiva es una página suelta que arma su contenido con código.
-  if (/^(guia-interactiva|interactive-guide)\.html$/.test(f)) continue;
+  // La guía interactiva es una página suelta que arma su contenido con código: sus enlaces están en los textos.
+  if (/^(guia-interactiva|interactive-guide)\.html$/.test(f)) {
+    if (/\{\{[A-Z_]+\}\}/.test(read[f])) bad.push(`${f}: quedó un marcador sin reemplazar`);
+    for (const [, to] of read[f].matchAll(/['(]((?:en\/)?guide\/[\w-]+|en\/|[\w-]+\.html)[')]/g)) {
+      if (!resolve(to)) bad.push(`${f}: ${to} no existe`);
+      checked++;
+    }
+    continue;
+  }
   for (const [, href] of read[f].matchAll(/<a\b[^>]*? href="([^"]+)"/g)) {
     if (/^(https?:|mailto:)/.test(href)) continue;
     const [path, hash] = href.split('#');

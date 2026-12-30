@@ -6,7 +6,7 @@ Para la persona (QA lead o QA) que lleva este paquete a su proyecto y lo usa dí
 - **Principios y decisiones de diseño:** `README.md`.
 - **Comportamiento del pipeline para el agente** (estados, transiciones, gates, recomendaciones que te puede hacer): `skills/qa-orchestrate/references/pipeline.md`.
 
-Los diagramas son Mermaid: se ven en GitHub y en la vista previa de VS Code. Versión navegable: `guia-interactiva.html` (ábrela en el navegador).
+Los diagramas son Mermaid: se ven en GitHub y en la vista previa de VS Code. Para practicar cómo se usa, con conversaciones de ejemplo: `guia-interactiva.html` (ábrela en el navegador).
 
 ---
 

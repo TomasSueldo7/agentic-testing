@@ -46,4 +46,4 @@ export const GROUPS = [
 export const LANGS = ['es', 'en'];
 /** El español va en la raíz y el inglés en /en/. */
 export const prefix = (lang) => (lang === 'es' ? '/' : `/${lang}/`);
-export const GUIDE_HTML = { es: 'guia-interactiva.html', en: 'interactive-guide.html' };
+export { GUIDE_HTML } from '../scripts/guide.mjs';
