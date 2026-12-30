@@ -188,3 +188,6 @@
   .home .ask { margin-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .home * { transition: none !important; } }
+
+/* Pedidos para pegar (bloques text): se leen enteros, sin deslizar */
+.vp-doc div.language-text pre code { width: auto; white-space: pre-wrap; overflow-wrap: anywhere; }

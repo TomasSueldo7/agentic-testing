@@ -9,7 +9,7 @@ Hay dos formas. Traen lo mismo; elige una por repo.
 | | Plugin | Copia |
 |---|---|---|
 | Qué queda en tu repo | `.qa/`, las reglas y, si hace falta, uno o dos agentes | Todo |
-| Actualizar | Un comando, y "actualiza el paquete de testing" | Reemplazar carpetas, y "actualiza el paquete de testing" |
+| Actualizar | Un comando, y "actualiza el paquete de testing" | Descargar el zip y pegarle un pedido al agente |
 | Conviene si | Lo usan varios proyectos, o quieres recibir versiones nuevas | No pueden instalar plugins, o quieren ver y versionar todo en el repo |
 
 `{{ORIGIN}}` es el repo del paquete en GitHub. Si tu equipo lo tiene en otro servidor de git, usa la URL completa. Hay un plugin por idioma: `agentic-testing-es` y `agentic-testing-en`. Instala solo uno.
@@ -132,17 +132,51 @@ Cambiemos la decisión de <tema>.
 
 ## 6. Actualizar, o pasar de copia a plugin
 
-1. Trae la versión nueva.
-   - Plugin: `claude plugin marketplace update agentic-testing` y `claude plugin update agentic-testing-es@agentic-testing --scope project` (o el alcance con que lo instalaste). Reinicia la sesión.
-   - Copia: descarga el zip nuevo, pero no pises las carpetas: dile al agente dónde lo descomprimiste.
-   - De copia a plugin: instala el plugin sin borrar nada.
+Para un repo que ya usa el flujo, desde cualquier versión. No es un setup nuevo: tus planes, los `.feature`, el código, las decisiones y tus skills propias no se tocan.
+
+### Si tienes la copia
+
+1. Descarga `agentic-testing-es-<versión>-copy.zip` y descomprímelo **fuera del repo**. No pises las carpetas.
+2. Abre el repo en un chat nuevo y pega el pedido completo, con la ruta de tu carpeta.
+
+   En Cursor:
+
+   ```text
+   Actualiza el paquete de testing. La versión nueva está descomprimida en <carpeta>. Sigue cursor/.cursor/skills/project-setup/references/update.md de esa carpeta.
+   ```
+
+   En Claude Code:
+
+   ```text
+   Actualiza el paquete de testing. La versión nueva está descomprimida en <carpeta>. Sigue claude/.claude/skills/project-setup/references/update.md de esa carpeta.
+   ```
+
+3. Si hay cambios sin commitear en la configuración del flujo, el agente se detiene y te avisa. Haz el commit, o pídele que lo haga.
+4. Te muestra una tabla con lo que va a reemplazar y lo que conserva. Si está bien, responde "sí" y tu nombre, que queda en el registro de decisiones.
+5. Revisa los cambios, haz el commit y reinicia la herramienta para que cargue los agentes nuevos.
+
+Pega la frase entera, no solo "Actualiza el paquete de testing": un setup anterior a 3.0.0 no sabe actualizar, y así el agente usa las instrucciones nuevas.
+
+### Si tienes el plugin
+
+1. Trae la versión nueva y reinicia la sesión.
+   - **Claude Code:** `claude plugin marketplace update agentic-testing` y `claude plugin update agentic-testing-es@agentic-testing --scope project` (o el alcance con que lo instalaste).
+   - **Cursor:** reemplaza la carpeta del plugin en `~/.cursor/plugins/local/` por la nueva.
 2. En el repo, pide: "Actualiza el paquete de testing."
+3. Sigue como en la copia, desde el paso 3.
 
-`project-setup` hace un inventario y te lo muestra antes de escribir: qué es del paquete, qué agregó tu equipo y a dónde se muda. Los planes, los `.feature`, el código, `DECISIONS.md` y tus skills propias no se tocan. No hace commit.
+### Para pasar de copia a plugin
 
-Cuando la versión del paquete y la de CONFIG no coinciden, el coordinador te lo avisa.
+1. Instala el plugin sin borrar nada del repo.
+2. Pide: "Actualiza el paquete de testing con la skill project-setup del plugin agentic-testing-es."
+3. Sigue como en la copia, desde el paso 3. El agente quita del repo las piezas que ahora trae el plugin.
 
-Si el repo tiene un layout viejo (`.qa/domains/<d>.md`, `.qa/PLANS-INDEX.md`, CONFIG con notas fechadas), propone además la migración dominio por dominio.
+### Qué más conviene saber
+
+- Lo que tu equipo haya escrito dentro de un agente o una skill del paquete se muda a `.qa/` antes de reemplazarlo.
+- Puedes actualizar con un caso a medias. Después, en un chat nuevo, pide: "Sigamos con <caso>. ¿Dónde quedamos?"
+- Cuando la versión del paquete y la de CONFIG no coinciden, el coordinador te lo avisa.
+- Si el repo tiene un layout viejo (`.qa/domains/<d>.md`, `.qa/PLANS-INDEX.md`, CONFIG con notas fechadas), el agente propone además la migración dominio por dominio.
 
 ## 7. Recordatorios de runtime
 
